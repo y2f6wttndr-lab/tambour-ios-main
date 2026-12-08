@@ -520,7 +520,7 @@ const UI = (() => {
     // [TEST] sans surcouches 3D (RÉGLAGES › DÉVELOPPEUR) : le réglage est gardé d'un lancement à l'autre
     try { document.documentElement.classList.toggle('sans-deco', localStorage.getItem('tambour5.sansdeco') === 'oui'); } catch (e) { /* rien */ }
     document.body.classList.toggle('barre-bas', ST.barBas !== false);   // pages et transport en bas, comme sur le SMC-Mixer
-    preload(['tab_seq_on.png', 'tab_8p_off.png', 'tab_reg_on.png', 'smc_ecr_off.png', 'smc_br_on.png', 'k_edit_on.png', 'k_mute_on.png', 'k_solo_on.png', 'k_rec_on.png', 'k_sel_on.png',
+    preload(['tab_8p_off.png', 'k_edit_on.png', 'k_mute_on.png', 'k_solo_on.png', 'k_rec_on.png', 'k_sel_on.png',
       'k_small_on.png', 'key_wide_on.png', 'pad_warm.png', 'pad_red.png', 'sq_on.png', 'sq_acc.png', 'sq_dim.png', 'sq_off.png', 'bulb_on.png', 'fader_sel.png']);
     const main = h('main', { class: 'screen' });
     U.app.prepend(topbar(), main);
