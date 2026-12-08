@@ -69,14 +69,28 @@ const RACINE = path.resolve(__dirname, '..');
 const PAGE_DEFAUT = 'www/index.html';
 const ATTENTE_DEFAUT = "!!(window.TB && TB.ctx && TB.ctx.state === 'running')";
 
-// Chrome d'abord (Program Files, x86, installation utilisateur), puis Edge en secours.
-const CHEMINS_NAVIGATEURS = [
-  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-  'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-  path.join(process.env.LOCALAPPDATA || '', 'Google', 'Chrome', 'Application', 'chrome.exe'),
-  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-  'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'
-].filter(Boolean);
+// Chrome d'abord (installation utilisateur, Program Files), puis Edge ; chemins macOS et Linux pour les Macs et la CI.
+const CHEMINS_NAVIGATEURS = (process.platform === 'win32'
+  ? [
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    path.join(process.env.LOCALAPPDATA || '', 'Google', 'Chrome', 'Application', 'chrome.exe'),
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'
+  ]
+  : process.platform === 'darwin'
+    ? [
+      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+      '/Applications/Chromium.app/Contents/MacOS/Chromium',
+      '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'
+    ]
+    : [
+      '/usr/bin/google-chrome',
+      '/usr/bin/google-chrome-stable',
+      '/usr/bin/chromium',
+      '/usr/bin/chromium-browser',
+      '/usr/bin/microsoft-edge'
+    ]).filter(Boolean);
 
 // Enfants Chrome en cours : filet de sécurité si le processus Node meurt brutalement.
 const ENFANTS = new Set();
@@ -116,7 +130,7 @@ function resoudreNavigateur(force) {
     return choisi;
   }
   for (const p of CHEMINS_NAVIGATEURS) { try { if (fs.existsSync(p)) return p; } catch (e) { /* rien */ } }
-  throw new Error('Chrome ou Edge introuvable. Installez Chrome, ou définissez TB_CHROME=chemin\\chrome.exe');
+  throw new Error('Chrome ou Edge introuvable. Installez Chrome, ou définissez TB_CHROME=chemin du navigateur');
 }
 
 function trouverNavigateur(force) { return resoudreNavigateur(force); }

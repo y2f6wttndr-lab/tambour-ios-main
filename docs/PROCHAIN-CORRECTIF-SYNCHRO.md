@@ -181,8 +181,8 @@ Les résultats du test réel décident de l'ordre :
 - **Diagnostic de clics** : détecteur de discontinuités dans `tb-deck`/master (compter les sauts d'échantillons),
   affiché dans le journal DEV.
 - **Cache d'analyse par morceau** (nom + durée) et sauvegarde de la grille.
-- **Suites headless en CI** : `outils/essai-navigateur.js` ne détecte que Chrome Windows pour l'instant ; ajouter
-  macOS/Linux si on veut un garde-fou automatique à chaque commit (une partie des essais restera manuelle).
+- **Suites headless en CI** : le harnais trouve Chrome sous Windows, macOS et Linux ; reste à le brancher dans la CI
+  (les essais navigateur sont encore manuels : le geste, l’écoute et le matériel réel resteront manuels).
 - **DVS : détection automatique du type de timecode** (Serato 1 kHz / Traktor 2 kHz) par mesure de `hz`, au lieu du
   calibrage manuel ou des boutons.
 - **Métronome/SYNC** : vérifier que le métronome et les click du séquenceur restent calés quand le transport est
