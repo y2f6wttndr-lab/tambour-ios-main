@@ -130,22 +130,6 @@
 .key.m-tr_rec { --l-halo: 232, 68, 46; } .key.m-tr_loop { --l-halo: 78, 201, 118; }
 .key.tr span.ico { color: var(--touche-ico, #14100A) !important; text-shadow: 0 .5px 0 var(--touche-ombre, rgba(255, 255, 255, .35)) !important; }   /* un skin généré sombre éclaircit le texte de ses touches */
 
-/* pas du séquenceur : pads de caoutchouc (planche « RUBBER PERFORMANCE PADS ») rendus en 3D :
-   éteint gris anthracite, allumé orange, accent rouge, atténué orange brûlé ; la tête de lecture garde son halo */
-.sb { padding: 0 !important; border-radius: 9px; box-shadow: none !important; background: url(../img/3d/pad-off.webp) center / 100% 100% no-repeat !important; }
-.sb[data-s="on"] { background-image: url(../img/3d/pad-on.webp) !important; box-shadow: 0 0 10px -2px rgba(245, 166, 35, .55) !important; }
-.sb[data-s="acc"] { background-image: url(../img/3d/pad-acc.webp) !important; box-shadow: 0 0 12px -2px rgba(232, 68, 46, .6) !important; }
-.sb[data-s="dim"] { background-image: url(../img/3d/pad-dim.webp) !important; }
-.sb.ph { box-shadow: 0 0 16px 1px rgba(255, 206, 110, .9) !important; }
-.sb.last { box-shadow: 0 0 0 1px rgba(255, 90, 40, .85), 0 0 9px rgba(255, 90, 40, .7) !important; }
-
-/* séquenceur : plus de papier blanc perforé — les pads sont posés directement sur la peinture crème,
-   dans une cuvette moulée à peine marquée (ombre en haut, lèvre claire en bas) */
-.paper {
-  background: none !important; border-radius: 10px !important;
-  box-shadow: inset 0 1px 1px rgba(var(--ombre), .26), inset 0 4px 10px rgba(var(--ombre), .12), 0 1px 0 rgba(var(--reflet), .6) !important;
-}
-
 /* [TEST] SANS SURCOUCHE (RÉGLAGES › DÉVELOPPEUR › SURCOUCHES UI) : les rendus 3D posés AU-DESSUS de l'interface sont
    masqués pour mesurer leur coût de composition (vitre et lunette du tube, vignette et façade photo, reflets, scanlines).
    Les commandes et leurs dessins restent ; c'est un mode de diagnostic, pas un skin. */

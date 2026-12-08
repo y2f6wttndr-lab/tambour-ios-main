@@ -17,11 +17,9 @@
   linear-gradient(180deg, rgba(255, 236, 205, .05), rgba(255, 236, 205, 0) 40%); }
 
 /* ---------- sérigraphie : encre brun-noir, très légère variation de densité ---------- */
-.sec-t, .kl, .mkl, .smc-grp .lbl, .smc-mark span, .pas-enct, .fx-help, .fxb-val, .pr-l b, .ruler-row .sec-t {
+.sec-t, .kl, .mkl, .smc-grp .lbl, .smc-mark span, .fx-help, .fxb-val {
   color: var(--encre); text-shadow: 0 .5px .6px rgba(var(--ombre), .22); }
-.kv, .mkv, .pr-l span { color: #4B423A; text-shadow: 0 .5px .5px rgba(var(--ombre), .16); }
-.rinfo { color: #3A322B; }
-.ruler span { color: #5A4630; text-shadow: 0 .5px 0 rgba(var(--reflet), .45); }
+.kv, .mkv { color: #4B423A; text-shadow: 0 .5px .5px rgba(var(--ombre), .16); }
 /* filet horizontal : même encre, pas de relief */
 .rule { background: var(--encre); opacity: .82; box-shadow: 0 .5px .6px rgba(var(--ombre), .2); }
 .smc-mark .dots { border-left-color: var(--encre); } .smc-mark .arrow { border-top-color: var(--encre); }
@@ -90,8 +88,8 @@
 .slot.cur { background: radial-gradient(100% 90% at 50% 45%, #FFE6A8, #FFC35E 60%, #F0A440); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 8px rgba(255, 190, 80, .6), var(--elev-2), 0 0 12px rgba(255, 170, 60, .5); }
 .slot.pend { background: radial-gradient(100% 90% at 50% 45%, #FFF0C8, #FFD27E 70%); }
 .slot:active { box-shadow: inset 0 1px 3px rgba(var(--ombre), .2), var(--elev-1); }
-/* étiquettes posées sur la façade (EFFETS, PAS À PAS) : plaquettes crème en relief léger */
-.fxb-name, .pr-l {
+/* étiquettes posées sur la façade (EFFETS) : plaquettes crème en relief léger */
+.fxb-name {
   background: linear-gradient(180deg, #F2ECE0, #E3DBCC); color: var(--encre);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 1px rgba(var(--ombre), .1), 0 0 0 .5px rgba(var(--ombre), .26), var(--elev-1); }
 .fxb.on .fxb-name { background: radial-gradient(100% 90% at 50% 45%, #FFF0C8, #FBD486 60%, #F2BA5E);

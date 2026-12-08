@@ -27,14 +27,3 @@
     radial-gradient(closest-side at 54% 60%, rgba(var(--ombre), .55) 0 68%, rgba(var(--ombre), .18) 86%, rgba(var(--ombre), 0) 100%) border-box;
 }
 
-/* ---------- 11. plaquettes de nom de piste (séquenceur) : aluminium anodisé noir, texte gravé blanc ---------- */
-.pl {
-  border-radius: 2px;
-  background: linear-gradient(180deg, #2B2A28 0%, var(--plaque) 46%, #151514 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 -1px 0 rgba(0, 0, 0, .55), 0 0 0 .5px rgba(var(--ombre), .7), var(--elev-1);
-  color: #EDEAE3; text-shadow: 0 -.5px 0 rgba(0, 0, 0, .8), 0 .5px 0 rgba(255, 255, 255, .08);
-}
-.sel .pl { color: #FFD58A; text-shadow: 0 0 2px rgba(255, 190, 100, .8), 0 0 7px rgba(255, 160, 50, .4); }
-/* filet de couleur de la piste : bande imprimée, une lueur très faible quand la piste est choisie */
-.cbar { opacity: .85; box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .25); }
-.srow.sel .cbar { opacity: 1; box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .3), 0 0 5px rgba(255, 200, 120, .45); }

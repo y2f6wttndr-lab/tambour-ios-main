@@ -1,10 +1,10 @@
 /* TAMBOUR·5 — charte matières · VERRE ET ÉCRANS
  * grand écran (lunette, dalle ambre, vitre), afficheur BPM, ligne d'aide, mini-écrans des tranches,
- * écrans de RÉGLAGES et du CLAVIER, colonnes d'EFFETS, voyants-ampoules du séquenceur.
+ * écrans de RÉGLAGES et du CLAVIER, colonnes d'EFFETS.
  * L'ambre ne sert qu'à l'intérieur des écrans ; les graphismes affichés (molettes FM, courbes) restent plats et lumineux.
  * Licence : GPL-3.0 (voir CREDITS.md). */
 
-/* ---------- petits écrans ambre (BPM, ligne d'aide, informations, encodeurs du PAS À PAS, colonnes d'EFFETS) ---------- */
+/* ---------- petits écrans ambre (BPM, ligne d'aide, informations, colonnes d'EFFETS) ---------- */
 .lcd {
   background: radial-gradient(ellipse 120% 100% at 45% 35%, #21180F 0, #130D08 60%, var(--dalle-noir) 100%);
   box-shadow:
@@ -33,7 +33,7 @@
 .bpm .beat.on { background: #FFD48A; box-shadow: 0 0 2px #FFB13D, 0 0 6px rgba(255, 170, 60, .8); }
 
 /* textes ambre des écrans : lueur nette + lueur large et transparente */
-.legend .lg-pg, .lcdt, .ak-v, .fx-info span, .pas-info span, .pe-v, .rtxt, .stv, .sh-t, .wiz-t, .pgc-t span, .tipb b, .mp-t, .layer-ban b, .kb-lcd {
+.legend .lg-pg, .lcdt, .ak-v, .fx-info span, .rtxt, .stv, .sh-t, .wiz-t, .pgc-t span, .tipb b, .mp-t, .layer-ban b, .kb-lcd {
   text-shadow: 0 0 1.5px rgba(255, 190, 100, .75), 0 0 7px rgba(255, 160, 50, .35); }
 .chip, .chip-a { text-shadow: 0 0 1.5px rgba(255, 190, 100, .75), 0 0 6px rgba(255, 160, 50, .35); }
 .chip.solid { box-shadow: 0 0 3px rgba(255, 190, 90, .7), 0 0 12px rgba(255, 160, 50, .35); }
@@ -103,20 +103,4 @@ canvas.env { border-color: rgba(238, 176, 81, .55); }
 .kbd-case { background: linear-gradient(#2E2925, #15120F); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .8), 0 0 0 1px rgba(var(--ombre), .6), 0 1px 0 1px rgba(var(--reflet), .65); }
 .kw { box-shadow: inset 0 -7px 0 #DDD4C2, inset 1px 0 0 rgba(255, 255, 255, .9), inset -1px 0 0 rgba(var(--ombre), .18), 0 2px 2px rgba(var(--ombre), .55); }
 .kb { box-shadow: inset 0 -6px 0 #121110, inset 1px 0 1px rgba(255, 255, 255, .16), 1px 3px 4px rgba(var(--ombre), .7); }
-
-/* ---------- voyants-ampoules du séquenceur : verre sombre dans une bague en aluminium ---------- */
-.bulb > img { max-width: none; box-sizing: border-box; padding: 8px; object-position: -9999px 0; border-radius: 50%; }
-.bulb > img:first-child {
-  background:
-    radial-gradient(circle at 37% 31%, rgba(255, 255, 255, .75) 0, rgba(255, 255, 255, .2) 1.6px, rgba(255, 255, 255, 0) 4px) content-box,   /* reflet du dôme */
-    radial-gradient(circle closest-side, #3A2C20 0, #1E150E 52%, #120C08 70%, rgba(14, 10, 7, .95) 74%, rgba(14, 10, 7, 0) 77%) content-box,
-    conic-gradient(from 200deg, var(--alu-1), var(--alu-4) 12%, var(--alu-2) 26%, var(--alu-5) 40%, var(--alu-2) 55%, var(--alu-4) 70%, var(--alu-1) 85%, var(--alu-3)) content-box;
-  box-shadow: .5px 1.5px 1.5px -8px rgba(var(--ombre), .65), 1px 3px 4px -8px rgba(var(--ombre), .35);
-}
-.bulb > img.bulb-on {
-  background:
-    radial-gradient(circle at 37% 31%, rgba(255, 255, 255, .85) 0, rgba(255, 255, 255, 0) 3.5px) content-box,
-    radial-gradient(circle closest-side, #FFF5D2 0, #FFD173 26%, #F59A2E 52%, #C8631A 70%, rgba(200, 99, 26, 0) 75%) content-box;
-  box-shadow: 0 0 12px -4px rgba(255, 170, 60, .95);
-}
 body.leger .bulb > img.bulb-on { box-shadow: none; }

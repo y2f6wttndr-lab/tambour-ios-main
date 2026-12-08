@@ -128,7 +128,7 @@ C'est exactement le jeu de réglages qu'offrait le PAS À PAS.
 | 4 | Remettre GÉNÉRER / POLY / EFFACER dans le menu de la matrice (ou dans RÉGLAGES › DÉVELOPPEUR), avec les cibles MIDI existantes. |
 | 5 | Si le SMC compte pour la saisie : en mode SEQ, faire des 32 boutons du SMC les 32 premiers pas de la piste choisie. |
 | 6 | En SEQ, écrire les badges (proba, ratchet, durée, note) sur les cases, comme le pas à pas. |
-| 7 | Nettoyer le CSS devenu inutile (`style.css` : blocs `séquenceur`, `srow`, `pas-*`, `pc-*`, `pe-*` ; feuilles de matières). Sans effet sur le comportement. |
+| 7 | ~~Nettoyer le CSS devenu inutile~~ : fait. Les blocs `séquenceur`, `srow`, `pas-*`, `pc-*`, `pe-*`, `sb`, `bulb`, `pl`, `cbar` ont été retirés de `style.css` et des feuilles de matières ; les 11 feuilles se lisent toujours (1269 règles). |
 
 ## 7. Vérifications
 
@@ -150,7 +150,8 @@ Après le retrait, tout passe :
 | `node outils/essai-synchro-reelle.js` | réussi (aucun NaN) |
 
 Un scénario navigateur dédié a en outre vérifié dans la vraie page : `PAGES.LIST` = 6, six onglets
-visibles, aucun écran `seq` ni `pas`, matrice 8×8 présente, aucune erreur de console.
+visibles, aucun écran `seq` ni `pas`, matrice 8×8 présente, aucune erreur de console. Après le
+nettoyage du CSS : 11 feuilles de style lues, 1269 règles, aucune feuille vide.
 
 **À lancer seul.** Les suites navigateur ouvrent chacune leur Chrome ; deux suites en parallèle
 peuvent décaler les timestamps de l'horloge MIDI sortante et faire échouer 1 à 3 contrôles sur 36
