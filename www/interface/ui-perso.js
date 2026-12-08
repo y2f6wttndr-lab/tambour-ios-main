@@ -166,11 +166,20 @@ const PERSO = (() => {
       info(B, el) {
         const l = h('b', {}, ''), v = h('span', {}, '');
         el.append(h('div', { class: 'ps-idd' }, l, v));
+        const etat = (id) => {
+          if (/^(play|playstop|stop)$/.test(id)) return TB.playing ? 'MARCHE' : 'ARRÊT';
+          if (/^mute:(\d+)/.test(id)) return TB.S.pat.t[+id.split(':')[1]].mute ? 'MUTÉ' : 'SON';
+          if (/^solo:(\d+)/.test(id)) return ST.solo[+id.split(':')[1]] ? 'SOLO' : '—';
+          if (/^arm:(\d+)/.test(id)) return ST.arm[+id.split(':')[1]] ? 'ARMÉ' : '—';
+          if (/^metro/.test(id)) return ST.metro && ST.metro.mode ? 'ALLUMÉ' : 'ÉTEINT';
+          if (/^rec$/.test(id)) return ST.rec ? 'ARMÉ' : '—';
+          return '';
+        };
         live.push(() => {
           if (!B.id) { l.textContent = '—'; v.textContent = ''; return; }
           const m = CTRL.meta(B.id);
           l.textContent = B.lbl || (m ? m.lbl : CTRL.label(B.id));
-          v.textContent = m ? CTRL.text(B.id) : '';
+          v.textContent = m ? CTRL.text(B.id) : etat(B.id);
         });
       },
       // forme d'onde du morceau entier d'une platine, tête de lecture ; toucher = aller à cet endroit
@@ -218,10 +227,13 @@ const PERSO = (() => {
         const search = h('input', { class: 'mem-in', type: 'text', placeholder: 'RECHERCHER UN RÉGLAGE OU UNE ACTION…', 'aria-label': 'Rechercher' });
         search.addEventListener('keydown', (e) => e.stopPropagation());
         search.addEventListener('input', () => { st.q = search.value.trim().toLowerCase(); fill(); });
+        const libre = h('input', { class: 'mem-in', type: 'text', placeholder: 'CIBLE LIBRE : p:5:cut, smp:…, playstop…', 'aria-label': 'Cible libre' });
+        libre.addEventListener('keydown', (e) => e.stopPropagation());
+        const libreB = pbtn('AFFECTER', () => { const id = libre.value.trim(); if (!id) return; cb(id); closePop(); });
         const CATS = [['son', 'PISTE · SON'], ['insert', 'PISTE · EFFETS'], ['base', 'PISTE · BASE'], ['fx', 'EFFETS'], ['jeu', 'JEU'], ['dj', 'DJ'], ['global', 'GLOBAL'], ['act', 'ACTIONS']];
         const tab = {};
         for (const [k, n] of CATS) { const b = pbtn(n, () => { st.cat = k; sync(); }); tab[k] = b; tabs.append(b); }
-        p.append(h('div', { class: 'pop-t' }, 'CE QUE PILOTE CETTE BRIQUE'), tabs, trk, h('div', { class: 'pop-row' }, search), list);
+        p.append(h('div', { class: 'pop-t' }, 'CE QUE PILOTE CETTE BRIQUE'), tabs, trk, h('div', { class: 'pop-row' }, search), h('div', { class: 'pop-row' }, libre, libreB), list);
         function sync() {
           for (const k in tab) tab[k].classList.toggle('on', k === st.cat);
           const surPiste = st.cat === 'son' || st.cat === 'insert' || st.cat === 'base';
