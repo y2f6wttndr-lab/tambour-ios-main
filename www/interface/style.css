@@ -788,6 +788,14 @@ canvas.pat { display: block; width: 216px; height: 216px; }
 .ps-transport { flex-direction: row; gap: 10px; padding: 6px; } .ps-tb { width: 56px; height: 100%; font-size: 20px; } .ps-bpm { font: 400 20px var(--lcd); color: var(--amb); cursor: ns-resize; touch-action: none; }
 .ps-txt { font: 700 16px var(--lcd); color: var(--c); letter-spacing: .1em; }
 
+/* [LEARN] toucher une brique pour lui apprendre une cible ; brique INFO (valeur d'un réglage) et catalogue */
+.ps-learn { position: absolute; inset: 0; z-index: 5; border-radius: 8px; border: 2px dashed rgba(var(--amb-rgb), .9); background: rgba(255, 177, 61, .10); cursor: crosshair; touch-action: none; }
+.ps-idd { position: absolute; inset: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; }
+.ps-idd b { font: 700 10px var(--lbl); letter-spacing: .06em; color: #E9B46A; }
+.ps-idd span { font: 400 18px var(--lcd); color: var(--amb); text-shadow: 0 0 5px rgba(255, 170, 60, .7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ps-pick { max-height: 44vh; overflow: auto; display: flex; flex-direction: column; gap: 6px; padding: 4px 2px; }
+.ps-pick-g { font: 700 10px var(--lbl); letter-spacing: .1em; color: #6A5A45; margin-top: 4px; }
+
 /* [LINK] afficheur BPM : LINK et le nombre d appareils */
 .bpm.link .k { color: #7FF6EC; text-shadow: 0 0 6px rgba(127,246,236,.8); }
 

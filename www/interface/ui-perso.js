@@ -1,6 +1,8 @@
-/* TAMBOUR·5 — interface : ÉDITEUR D'INTERFACE PERSO (v3, étape 4).
+/* TAMBOUR·5 — interface : MON INTERFACE (v4).
  * Un écran « PERSO » fait de briques posées sur une grille magnétique de 20 px, sur une ou plusieurs pages.
  * Chaque brique est reliée par son NOM de commande (le même qu'au MIDI Learn : p:5:cut, lvl:3, dj:xf, playstop, djpad:0:2…).
+ * LEARN : en jeu, on touche une brique, puis on choisit ce qu'elle pilote (ou ce qu'elle affiche, brique INFO) dans la
+ * liste complète des réglages et actions, rangée par catégorie. C'est l'utilisateur qui fait tout son mapping.
  * JOUER : les briques pilotent TAMBOUR. ÉDITER : glisser = déplacer, coin bas-droit = redimensionner, toucher = la fiche
  * (ce qu'elle pilote, libellé, couleur, supprimer) ; + BRIQUE ouvre le catalogue ; pages : + PAGE, renommer, supprimer.
  * Rangé dans le grand stockage (document « interfaces ») ; un rôle choisit son interface (RÉGLAGES › RÔLE).
@@ -16,11 +18,14 @@ const PERSO = (() => {
     ['xy', 'PAD XY', 12, 10, { id: 'p:5:cut', id2: 'p:5:res', hold: 0 }], ['btn', 'BOUTON', 5, 3, { id: 'playstop', mode: 'tap' }],
     ['pads', 'GRILLE 4×4', 12, 12, { kind: 'patterns', track: 7 }], ['bank8', '8 MOLETTES (PISTE CHOISIE)', 20, 6, { page: 0 }],
     ['fxbar', 'BARRE D’EFFET', 3, 10, { slot: 0 }], ['seqrow', 'LIGNE DE PAS', 32, 3, { track: 0 }], ['keys', 'CLAVIER', 28, 6, { track: 5, oct: 4 }],
-    ['transport', 'TRANSPORT + BPM', 12, 3, {}], ['wave', 'FORME D’ONDE (PLATINE)', 20, 4, { deck: 0 }], ['ecran', 'ÉCRAN AMBRE (INFOS)', 16, 4, {}], ['meter', 'INDICATEUR', 3, 8, { what: 'niveau' }], ['label', 'TEXTE', 8, 2, { text: 'TITRE' }]
+    ['transport', 'TRANSPORT + BPM', 12, 3, {}], ['wave', 'FORME D’ONDE (PLATINE)', 20, 4, { deck: 0 }], ['ecran', 'ÉCRAN AMBRE (INFOS)', 16, 4, {}], ['meter', 'INDICATEUR', 3, 8, { what: 'niveau' }], ['label', 'TEXTE', 8, 2, { text: 'TITRE' }],
+    ['info', 'INFO (VALEUR D’UN RÉGLAGE)', 6, 3, { id: 'bpm' }]
   ];
   const CATN = Object.fromEntries(CAT.map((c) => [c[0], c[1]]));
+  // briques dont on peut apprendre la cible : un geste (molette, fader, pad XY, bouton) ou une info à afficher
+  const MAPPABLE = /^(knob|fader|hfader|xy|btn|info)$/;
   const ACTS = ['playstop', 'rec', 'metro', 'undo', 'recv', 'djplay:0', 'djplay:1', 'djcue:0', 'djcue:1', 'djsync:0', 'djsync:1', 'mute:0', 'mute:1', 'mute:2', 'mute:3', 'mute:4', 'mute:5', 'mute:6', 'mute:7', 'solo:0', 'seqslot:0', 'seqslot:1', 'seqslot:2', 'seqslot:3'];
-  let LAY = [], cur = null, page = 0, edit = false, ready = false;
+  let LAY = [], cur = null, page = 0, edit = false, learn = false, ready = false;
   const persist = () => TB.lib.doc.put('interfaces', LAY).catch(() => {});
   const newLay = (n) => ({ id: 'i' + Date.now().toString(36), n: n || 'MON INTERFACE', pages: [{ n: 'PAGE 1', b: [] }] });
   const L = () => cur, P = () => (cur ? cur.pages[clamp(page, 0, cur.pages.length - 1)] : null);
@@ -45,14 +50,16 @@ const PERSO = (() => {
   function build() {
     const tabs = h('div', { class: 'ps-tabs' }), canvas = h('div', { class: 'ps-cv' });
     const modeB = key(110, 34, 'k_sel', 'k_sel_on', 'ÉDITER', { aria: 'Passer en édition / en jeu' }), addB = key(110, 34, 'k_sel', 'k_sel_on', '+ BRIQUE'), menuB = key(110, 34, 'k_sel', 'k_sel_on', 'INTERFACES…');
-    press(modeB, { tap: () => { edit = !edit; draw(); } });
+    const learnB = key(110, 34, 'k_sel', 'k_sel_on', 'LEARN', { aria: 'Apprendre : touchez une brique puis choisissez ce qu’elle pilote ou affiche' });
+    press(modeB, { tap: () => { learn = false; edit = !edit; draw(); } });
     press(addB, { tap: () => { if (edit) catalog(addB); } });
     press(menuB, { tap: () => layMenu(menuB) });
-    const el = h('section', { class: 'scr perso hidden' }, h('div', { class: 'ps-top kb-scr' }, tabs, h('div', { class: 'ps-sp' }), addB, menuB, modeB, h('div', { class: 'rglass' })), canvas);
+    press(learnB, { tap: () => { learn = !learn; if (learn) edit = false; toast(learn ? 'LEARN : TOUCHEZ UNE BRIQUE, PUIS CHOISISSEZ SA CIBLE' : 'LEARN COUPÉ · INTERFACE EN JEU'); draw(); } });
+    const el = h('section', { class: 'scr perso hidden' }, h('div', { class: 'ps-top kb-scr' }, tabs, h('div', { class: 'ps-sp' }), addB, menuB, learnB, modeB, h('div', { class: 'rglass' })), canvas);
     const live = [];   // fonctions d'affichage des briques (à chaque image)
     function draw() {
-      canvas.textContent = ''; live.length = 0; tabs.textContent = ''; modeB.setLabel(edit ? 'JOUER' : 'ÉDITER'); modeB.setOn(edit); addB.style.display = edit ? '' : 'none';
-      canvas.classList.toggle('edit', edit);
+      canvas.textContent = ''; live.length = 0; tabs.textContent = ''; modeB.setLabel(edit ? 'JOUER' : 'ÉDITER'); modeB.setOn(edit); addB.style.display = edit && !learn ? '' : 'none'; learnB.setOn(learn);
+      canvas.classList.toggle('edit', edit); canvas.classList.toggle('learn', learn);
       if (!cur) return;
       cur.pages.forEach((p, k) => { const b = h('button', { class: 'ps-tab' + (k === page ? ' on' : '') }, p.n); press(b, { tap: () => { page = k; draw(); }, long: () => { if (edit) pageMenu(b, k); } }); tabs.append(b); });
       if (edit) { const b = h('button', { class: 'ps-tab' }, '+ PAGE'); press(b, { tap: () => { cur.pages.push({ n: 'PAGE ' + (cur.pages.length + 1), b: [] }); page = cur.pages.length - 1; persist(); draw(); } }); tabs.append(b); }
@@ -64,6 +71,12 @@ const PERSO = (() => {
     function brick(B) {
       const el = h('div', { class: 'ps-b ps-' + B.t }); el.style.left = B.x * G + 'px'; el.style.top = B.y * G + 'px'; el.style.width = B.w * G + 'px'; el.style.height = B.h * G + 'px';
       if (B.col) el.style.setProperty('--c', B.col);
+      if (learn && MAPPABLE.test(B.t)) {
+        (KINDS[B.t] || KINDS.label)(B, el);   // la brique reste lisible pendant le learn
+        const ov = h('div', { class: 'ps-learn' });
+        ov.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); learnBrick(ov, B); });
+        el.append(ov); return el;
+      }
       if (edit) {
         el.append(h('span', { class: 'ps-et' }, (B.lbl || CATN[B.t]) + (B.id ? ' · ' + B.id : '')));
         const rz = h('i', { class: 'ps-rz' }); el.append(rz);
@@ -149,6 +162,17 @@ const PERSO = (() => {
       },
       meter(B, el) { const f = h('i', { class: 'ps-fill' }); el.append(f); live.push(() => { const db = TB.meter(); f.style.height = clamp((db + 60) / 60, 0, 1) * 100 + '%'; }); },
       label(B, el) { el.append(h('span', { class: 'ps-txt' }, B.text || B.lbl || '')); },
+      // information d'un réglage ou d'une action : libellé + valeur, sans geste (learn pour choisir la cible)
+      info(B, el) {
+        const l = h('b', {}, ''), v = h('span', {}, '');
+        el.append(h('div', { class: 'ps-idd' }, l, v));
+        live.push(() => {
+          if (!B.id) { l.textContent = '—'; v.textContent = ''; return; }
+          const m = CTRL.meta(B.id);
+          l.textContent = B.lbl || (m ? m.lbl : CTRL.label(B.id));
+          v.textContent = m ? CTRL.text(B.id) : '';
+        });
+      },
       // forme d'onde du morceau entier d'une platine, tête de lecture ; toucher = aller à cet endroit
       wave(B, el) {
         const cv = h('canvas', { class: 'ps-wv', width: B.w * G * 2, height: B.h * G * 2 }), cx = cv.getContext('2d'); el.append(cv); let img = null, sig = '';
@@ -171,25 +195,93 @@ const PERSO = (() => {
       }
     };
 
+    // ---------- LEARN : choisir la cible d'une brique dans tout le catalogue ----------
+    function learnBrick(anchor, B) {
+      if (B.t === 'xy') {
+        pop(anchor, (p) => {
+          p.append(h('div', { class: 'pop-t' }, 'PAD XY · CE QUE PILOTE…'),
+            h('div', { class: 'pop-row' },
+              pbtn('AXE X', () => { closePop(); pickTarget(anchor, B, (id) => bind(B, 'id', id)); }),
+              pbtn('AXE Y', () => { closePop(); pickTarget(anchor, B, (id) => bind(B, 'id2', id)); })));
+        });
+        return;
+      }
+      pickTarget(anchor, B, (id) => bind(B, 'id', id));
+    }
+    function bind(B, slot, id) { B[slot] = id; persist(); toast('BRIQUE : ' + CTRL.label(id) + ' (' + id + ')'); draw(); }
+    // catalogue complet, par catégorie ; la piste choisie s'applique aux catégories « PISTE »
+    function pickTarget(anchor, B, cb) {
+      pop(anchor, (p) => {
+        p.classList.add('wide', 'xwide');
+        const st = { cat: 'son', ti: ST.sel, q: '' };
+        const tabs = h('div', { class: 'pop-row' }), trk = h('div', { class: 'pop-row' }), list = h('div', { class: 'ps-pick' });
+        const search = h('input', { class: 'mem-in', type: 'text', placeholder: 'RECHERCHER UN RÉGLAGE OU UNE ACTION…', 'aria-label': 'Rechercher' });
+        search.addEventListener('keydown', (e) => e.stopPropagation());
+        search.addEventListener('input', () => { st.q = search.value.trim().toLowerCase(); fill(); });
+        const CATS = [['son', 'PISTE · SON'], ['insert', 'PISTE · EFFETS'], ['base', 'PISTE · BASE'], ['fx', 'EFFETS'], ['jeu', 'JEU'], ['dj', 'DJ'], ['global', 'GLOBAL'], ['act', 'ACTIONS']];
+        const tab = {};
+        for (const [k, n] of CATS) { const b = pbtn(n, () => { st.cat = k; sync(); }); tab[k] = b; tabs.append(b); }
+        p.append(h('div', { class: 'pop-t' }, 'CE QUE PILOTE CETTE BRIQUE'), tabs, trk, h('div', { class: 'pop-row' }, search), list);
+        function sync() {
+          for (const k in tab) tab[k].classList.toggle('on', k === st.cat);
+          const surPiste = st.cat === 'son' || st.cat === 'insert' || st.cat === 'base';
+          trk.textContent = ''; trk.style.display = surPiste ? '' : 'none';
+          if (surPiste) for (let i = 0; i < 8; i++) trk.append(pbtn('T' + (i + 1), () => { st.ti = i; sync(); }, i === st.ti ? 'on' : ''));
+          fill();
+        }
+        function items() {
+          const i = st.ti, out = [];
+          if (st.cat === 'base') {
+            out.push(['PISTE', 'NIVEAU', 'lvl:' + i], ['PISTE', 'FILTRE', 'cut:' + i], ['PISTE', 'ENVOI FX', 'send:' + i], ['PISTE', 'PANO', 'p:' + i + ':pan'], ['PISTE', 'MORPH A → B', 'morph:' + i]);
+            for (let k = 0; k < 4; k++) out.push(['MACROS', 'MACRO ' + (k + 1) + ' · ' + MACRO.name(i, k), 'mac:' + i + ':' + k]);
+          }
+          if (st.cat === 'son' || st.cat === 'insert') for (const pg of (st.cat === 'son' ? PARAMS.pages(i) : PARAMS.trackFxPages(i))) for (const k of pg.k) if (k) { const m = PARAMS.meta(i, k); if (m) out.push([pg.n, m.lbl, 'p:' + i + ':' + k]); }
+          if (st.cat === 'fx') for (const k in PARAMS.FX) out.push(['EFFETS', PARAMS.FX[k].lbl, 'fx:' + k]);
+          if (st.cat === 'jeu') {
+            TB.pfx.names.forEach((n, k) => { out.push(['JEU · LANCER', n, 'pfx:' + k], ['JEU · RÉGLER', n, 'pfxx:' + k], ['JEU · ENVOI', n, 'pfxs:' + k]); });
+            out.push(['JEU', 'HOLD', 'pfxhold'], ['JEU', 'TOUT COUPER', 'pfxkill'], ['JEU', 'PAGE 1', 'pfxpage:0'], ['JEU', 'PAGE 2', 'pfxpage:1']);
+          }
+          if (st.cat === 'dj') {
+            out.push(['DJ · PLATINES', 'CROSSFADER', 'dj:xf'], ['DJ · PLATINES', 'COURBE', 'dj:curve'], ['DJ · PLATINES', 'PITCH A', 'dj:pitch:0'], ['DJ · PLATINES', 'PITCH B', 'dj:pitch:1'], ['DJ · PLATINES', 'VOLUME A', 'dj:vol:0'], ['DJ · PLATINES', 'VOLUME B', 'dj:vol:1']);
+            out.push(['DJ · ACTIONS', 'LECTURE A', 'djplay:0'], ['DJ · ACTIONS', 'LECTURE B', 'djplay:1'], ['DJ · ACTIONS', 'CUE A', 'djcue:0'], ['DJ · ACTIONS', 'CUE B', 'djcue:1'], ['DJ · ACTIONS', 'SYNC A', 'djsync:0'], ['DJ · ACTIONS', 'SYNC B', 'djsync:1'], ['DJ · ACTIONS', 'SUIVRE A', 'djfollow:0'], ['DJ · ACTIONS', 'SUIVRE B', 'djfollow:1'], ['DJ · ACTIONS', 'HAMSTER', 'djinv']);
+            for (let k = 0; k < 16; k++) out.push(['DJ · PADS', 'PAD ' + (k + 1), 'djpad:0:' + k]);
+          }
+          if (st.cat === 'global') out.push(['GLOBAL', 'TEMPO', 'bpm'], ['GLOBAL', 'SHUFFLE', 'shuf'], ['GLOBAL', 'GROOVE', 'grv'], ['GLOBAL', 'MÉTRONOME', 'metro'], ['GLOBAL', 'TRANSPOSITION 0', 'transp:0']);
+          if (st.cat === 'act') {
+            ACTS.forEach((a) => out.push(['ACTIONS', CTRL.label(a), a]));
+            for (let i2 = 0; i2 < 8; i2++) out.push(['PISTES', 'T' + (i2 + 1) + ' · SOURDINE', 'mute:' + i2], ['PISTES', 'T' + (i2 + 1) + ' · SOLO', 'solo:' + i2], ['PISTES', 'T' + (i2 + 1) + ' · ARMER', 'arm:' + i2], ['PISTES', 'T' + (i2 + 1) + ' · JOUER', 'trig:' + i2]);
+            for (let k = 0; k < 16; k++) out.push(['SÉQUENCES', 'SÉQUENCE ' + (k + 1), 'seqslot:' + k]);
+          }
+          return out;
+        }
+        function fill() {
+          list.textContent = ''; let g = ''; const q = st.q;
+          for (const [grp, n, id] of items()) {
+            if (q && !(n.toLowerCase().includes(q) || id.toLowerCase().includes(q) || grp.toLowerCase().includes(q))) continue;
+            if (grp !== g) { g = grp; list.append(h('div', { class: 'ps-pick-g' }, grp)); }
+            list.append(pbtn(n, () => { cb(id); closePop(); }));
+          }
+          if (!list.children.length) list.append(h('div', { class: 'pop-v' }, 'AUCUN RÉSULTAT'));
+        }
+        sync();
+      });
+    }
+
     // ---------- la fiche d'une brique (en édition) ----------
     function sheet(anchor, B) {
       pop(anchor, (p) => {
         p.classList.add('wide');
         p.append(h('div', { class: 'pop-t' }, CATN[B.t]));
         const field = (name, key0, val) => { const i = h('input', { class: 'mem-in', type: 'text', value: val == null ? '' : val, 'aria-label': name }); i.addEventListener('keydown', (e) => e.stopPropagation()); i.addEventListener('change', () => { B[key0] = i.value.trim(); persist(); draw(); }); p.append(h('div', { class: 'pop-row' }, h('span', { class: 'pop-s' }, name), i)); };
-        const target = (k0, title, acts) => {
+        const bindRow = (k0, title) => {
           const t = h('div', { class: 'pop-v' }, 'PILOTE : ' + (B[k0] ? CTRL.label(B[k0]) + ' (' + B[k0] + ')' : '—'));
-          const trk = h('div', { class: 'pop-row' }), pg = h('div', { class: 'pop-row' }), it = h('div', { class: 'pop-row' }); let ti = ST.sel;
-          const fill = () => { pg.textContent = ''; it.textContent = '';
-            PARAMS.pages(ti).forEach((P0, pk) => pg.append(pbtn(P0.n, () => { it.textContent = ''; P0.k.filter(Boolean).forEach((kk) => { const id = 'p:' + ti + ':' + kk, m = CTRL.meta(id); if (m) it.append(pbtn(m.lbl, () => { B[k0] = id; persist(); closePop(); draw(); })); }); }))); };
-          trk.append(...[...Array(8)].map((_, i) => pbtn('T' + (i + 1), () => { ti = i; fill(); }, i === ti ? 'on' : '')));
-          const gl = h('div', { class: 'pop-row' }, ...[['lvl:' + ti, 'NIVEAU'], ['bpm', 'TEMPO'], ['dj:xf', 'CROSSFADER'], ['dj:vol:0', 'VOL. A'], ['dj:vol:1', 'VOL. B'], ['shuf', 'SHUFFLE']].map(([id, n]) => pbtn(n, () => { B[k0] = id === 'lvl:' + ti ? 'lvl:' + ti : id; persist(); closePop(); draw(); })));
-          p.append(h('div', { class: 'pop-s' }, title), t, trk, pg, it, gl); fill();
-          if (acts) p.append(h('div', { class: 'pop-s' }, 'ACTIONS'), h('div', { class: 'pop-row' }, ...ACTS.map((a) => pbtn(CTRL.label(a), () => { B[k0] = a; persist(); closePop(); draw(); }))));
+          p.append(h('div', { class: 'pop-s' }, title), h('div', { class: 'pop-row' },
+            pbtn(B[k0] ? 'CHANGER…' : 'APPRENDRE / CHOISIR…', () => pickTarget(p, B, (id) => { B[k0] = id; persist(); closePop(); draw(); })), t));
         };
-        if (/^(knob|fader|hfader)$/.test(B.t)) target('id', 'CE QU’ELLE PILOTE (PISTE › PAGE › RÉGLAGE, OU EN BAS)');
-        if (B.t === 'xy') { target('id', 'X'); target('id2', 'Y'); p.append(h('div', { class: 'pop-row' }, h('span', { class: 'pop-s' }, 'AU LÂCHER'), seg(['RETOUR', 'HOLD'], B.hold ? 1 : 0, (v) => { B.hold = v; persist(); }))); }
-        if (B.t === 'btn') { target('id', 'ACTION', true); p.append(h('div', { class: 'pop-row' }, h('span', { class: 'pop-s' }, 'MODE'), seg([{ n: 'TOUCHER', v: 'tap' }, { n: 'TENU', v: 'hold' }], B.mode || 'tap', (v) => { B.mode = v; persist(); }))); }
+        if (/^(knob|fader|hfader)$/.test(B.t)) bindRow('id', 'CE QU’ELLE PILOTE');
+        if (B.t === 'xy') { bindRow('id', 'AXE X'); bindRow('id2', 'AXE Y'); p.append(h('div', { class: 'pop-row' }, h('span', { class: 'pop-s' }, 'AU LÂCHER'), seg(['RETOUR', 'HOLD'], B.hold ? 1 : 0, (v) => { B.hold = v; persist(); }))); }
+        if (B.t === 'btn') { bindRow('id', 'ACTION'); p.append(h('div', { class: 'pop-row' }, h('span', { class: 'pop-s' }, 'MODE'), seg([{ n: 'TOUCHER', v: 'tap' }, { n: 'TENU', v: 'hold' }], B.mode || 'tap', (v) => { B.mode = v; persist(); }))); }
+        if (B.t === 'info') bindRow('id', 'CE QU’ELLE AFFICHE');
         if (B.t === 'pads') p.append(h('div', { class: 'pop-row' }, h('span', { class: 'pop-s' }, 'PADS'), seg([{ n: 'PATTERNS', v: 'patterns' }, { n: 'COUCHES', v: 'couches' }, { n: 'NOTES', v: 'notes' }, { n: 'EFFETS', v: 'fx' }], B.kind, (v) => { B.kind = v; persist(); draw(); })));
         if (/^(pads|seqrow|keys)$/.test(B.t)) p.append(h('div', { class: 'pop-row' }, h('span', { class: 'pop-s' }, 'PISTE'), seg([...Array(8)].map((_, i) => ({ n: 'T' + (i + 1), v: i })), B.track | 0, (v) => { B.track = v; persist(); draw(); })));
         if (B.t === 'wave') p.append(h('div', { class: 'pop-row' }, h('span', { class: 'pop-s' }, 'PLATINE'), seg([{ n: 'A', v: 0 }, { n: 'B', v: 1 }], B.deck | 0, (v) => { B.deck = v; persist(); draw(); })));
