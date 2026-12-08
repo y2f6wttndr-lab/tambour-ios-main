@@ -23,7 +23,7 @@ const KEYS = (() => {
   const tonOn = () => !!TB.tonal.get().on;
   const played = (n, i = ST.sel) => (tonOn() && KB.snap ? TB.tonal.snap(n, TB.S.kit.v[i].mr) : n);
 
-  // ---------- tonalité (le même panneau sert à l'écran CLAVIER et dans la bulle GAMME du séquenceur) ----------
+  // ---------- tonalité (le panneau de l'écran CLAVIER) ----------
   function tonalPanel(compact) {
     const el = h('div', { class: 'tonal' + (compact ? ' compact' : '') });
     let sig = '';
@@ -88,7 +88,7 @@ const KEYS = (() => {
     const T = TB.S.pat.t[i], kv = TB.S.kit.v[i], L = Math.max(1, T.len), k = KB.step % L, st = T.s[k];
     st.on = 1; st.acc = vel > 0.86 ? 1 : 0; st.nt = Math.round(kv.type === 'drum' ? n - 60 : n - kv.root - TB.transpose.get());   // sans plafond : une note hors ±24 demi-tons reste juste
     if (kv.type !== 'drum') st.gt = KB.gt;
-    KB.step = (k + 1) % L; ST.seqPage = Math.floor(KB.step / 16); save();
+    KB.step = (k + 1) % L; save();
   }
 
   // ---------- écran ----------
@@ -103,7 +103,7 @@ const KEYS = (() => {
     const oL = key(44, 44, 'k_small', 'k_small_on', '◀', { icon: true, aria: 'Octave plus grave' }), oR = key(44, 44, 'k_small', 'k_small_on', '▶', { icon: true, aria: 'Octave plus aiguë' });
     press(oL, { tap: () => oct(-1) }); press(oR, { tap: () => oct(1) });
     const recK = key(70, 44, 'k_rec', 'k_rec_on', 'REC', { aria: 'Armer la piste choisie' });
-    press(recK, { tap: () => { CTRL.fire('arm:' + ST.sel); if (ST.arm[ST.sel] && !TB.playing && KB.mode === 0) toast('PISTE ARMÉE · LANCEZ LA LECTURE ▶ POUR ENREGISTRER EN DIRECT (OU PASSEZ EN PAS À PAS)'); } });
+    press(recK, { tap: () => { CTRL.fire('arm:' + ST.sel); if (ST.arm[ST.sel] && !TB.playing && KB.mode === 0) toast('PISTE ARMÉE · LANCEZ LA LECTURE ▶ POUR ENREGISTRER EN DIRECT (OU CHOISISSEZ PAS À PAS ICI)'); } });
     const snapK = key(84, 44, 'k_sel', 'k_sel_on', 'SUR GAMME', { aria: 'Ramener les touches sur la gamme' });
     press(snapK, { tap: () => { KB.snap = KB.snap ? 0 : 1; if (KB.snap && !tonOn()) toast('ACCORDAGE COUPÉ · CHOISISSEZ UNE GAMME À GAUCHE'); } });
     const head = h('div', { class: 'kb-head' }, h('span', { class: 'sec-t' }, 'PISTE'), ...tk, h('div', { class: 'vsep' }),
@@ -120,7 +120,7 @@ const KEYS = (() => {
     drawMode();
     const gtSeg = seg(GT.map((g) => ({ n: String(g).replace('0.25', '¼').replace('0.5', '½'), v: g })), KB.gt, (v) => { KB.gt = v; });
     const curV = h('span', { class: 'kb-lcd' }, ''), help = h('div', { class: 'tn-note' }, '');
-    const mv = (d) => { const L = Math.max(1, TB.S.pat.t[ST.sel].len); KB.step = ((KB.step + d) % L + L) % L; ST.seqPage = Math.floor(KB.step / 16); };
+    const mv = (d) => { const L = Math.max(1, TB.S.pat.t[ST.sel].len); KB.step = ((KB.step + d) % L + L) % L; };
     const rest = () => { const T = TB.S.pat.t[ST.sel], L = Math.max(1, T.len), k = KB.step % L; T.s[k].on = 0; T.s[k].acc = 0; mv(1); save(); };
     const bL = h('button', { class: 'sbtn' }, '◀'), bR = h('button', { class: 'sbtn' }, '▶'), bS = h('button', { class: 'sbtn' }, 'SILENCE');
     const strip = h('div', { class: 'kb-strip' }), cells = [];

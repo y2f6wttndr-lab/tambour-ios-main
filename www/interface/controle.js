@@ -6,16 +6,16 @@
  *   fx:<chemin>      effets (bbd.time, rev.size, mst.vol…)   bpm  shuf  grv   réglages généraux
  *   morph:<p>        position du morphing A → B de la piste · pfxx:<0..15> réglage d'un effet de jeu
  *   actions : play stop playstop rec (● armé, latché) recv (enregistrement à la volée tant qu'on appuie) undo redo  mute:<p> solo:<p> arm:<p> sel:<p|+1|-1> trig:<p>
- *             edit:<p> (piste + son) trkfx:<p|sel> (effets de la piste) tab:<écran> pg:<mix|edit|seq|pas|clav|fx|morph|reg|+1|-1> (page commune écran + SMC, voir pages.js)
+ *             edit:<p> (piste + son) trkfx:<p|sel> (effets de la piste) tab:<écran> pg:<mix|edit|clav|fx|morph|reg|+1|-1> (page commune écran + SMC, voir pages.js)
  *             transp:<+1|-1|+12|-12|0>  seqslot:<0..15> (jouer une des 16 séquences)
- *             rstyle:<p> rfull:<p> rpat:<p> preset:<p>:<+1|-1> page:<+1|-1> seqpage:<0..3|+1|-1> fxmode reset:<cible>
+ *             rstyle:<p> rfull:<p> rpat:<p> preset:<p>:<+1|-1> page:<+1|-1> fxmode reset:<cible>
  * Licence : GPL-3.0 (voir CREDITS.md).
  */
 const ST = {
-  tab: 'pistes', sel: 5, smc: 'ecran', page: 0, fxMode: false, seqPage: 0,
+  tab: 'pistes', sel: 5, smc: 'ecran', page: 0, fxMode: false,
   userMute: [0, 0, 0, 0, 0, 0, 0, 0], solo: [0, 0, 0, 0, 0, 0, 0, 0], arm: [0, 0, 0, 0, 0, 0, 0, 0],
-  rec: 0, recHold: 0, shift: 0, layer: 'mix', fxView: 'bars', fxEng: 0, barBas: true, stepWin: 0, stepLast: -1, pfxPage: 0, pfxHold: false, ctrls: {}, ledMode: 'notes', ledHold: 150, stepRow: 0, metro: { mode: 0, vol: 0.6, pref: 1 },
-  mpage: 'mix', stepEnc: 0, mixBank: 0, learnMode: false, tips: false,
+  rec: 0, recHold: 0, shift: 0, layer: 'mix', fxView: 'bars', fxEng: 0, barBas: true, stepLast: -1, pfxPage: 0, pfxHold: false, ctrls: {}, ledMode: 'notes', ledHold: 150, stepRow: 0, metro: { mode: 0, vol: 0.6, pref: 1 },
+  mpage: 'mix', mixBank: 0, learnMode: false, tips: false,
   kbZone: 1, kbPin: 0, auTool: 0, auView: [0, 0, 0, 0, 0, 0, 0, 0], auLane: [null, null, null, null, null, null, null, null],
   styles: [], chars: [], smcNames: {}, light: false, autoSmc: true, smcProfile: true, smcSwap: false, clockIn: 0, clockOut: false,
   pos: [-1, -1, -1, -1, -1, -1, -1, -1], flash: [0, 0, 0, 0, 0, 0, 0, 0], regSection: 'midi',
@@ -165,9 +165,9 @@ const CTRL = (() => {
     if (r.x) return r.x.label ? r.x.label(r) : r.name.toUpperCase();
     const t = r.arg != null && !isNaN(+r.arg) ? ' T' + (+r.arg + 1) : '';
     const L = { play: 'LECTURE', stop: 'STOP', playstop: 'LECTURE / STOP', rec: 'ENREGISTREMENT ● (ARMÉ)', recv: 'ENREGISTREMENT À LA VOLÉE (TENIR)', metro: 'MÉTRONOME', shift: 'SHIFT', edit: 'CARRÉ : PISTE + SON', trkfx: 'EFFETS DE LA PISTE', tab: 'ÉCRAN',
-      layer: 'PAGE', pg: 'PAGE', win: 'FENÊTRE DU PAS À PAS', res: 'RÉSOLUTION DU PAS', rot: 'DÉCALER LA PISTE', len: 'LONGUEUR', double: 'DOUBLER LES MOTIFS', pfxpage: 'PAGE DES EFFETS DE JEU', pfxs: 'ENVOI AUX EFFETS DE JEU', pfxhold: 'HOLD DES EFFETS', pfxkill: 'COUPER LES EFFETS', mem: 'MÉMOIRE', transp: 'TRANSPOSER', seqslot: 'SÉQUENCE', undo: 'ANNULER', redo: 'RÉTABLIR', mute: 'SOURDINE', solo: 'SOLO',
+      layer: 'PAGE', pg: 'PAGE', res: 'RÉSOLUTION DU PAS', rot: 'DÉCALER LA PISTE', len: 'LONGUEUR', double: 'DOUBLER LES MOTIFS', pfxpage: 'PAGE DES EFFETS DE JEU', pfxs: 'ENVOI AUX EFFETS DE JEU', pfxhold: 'HOLD DES EFFETS', pfxkill: 'COUPER LES EFFETS', mem: 'MÉMOIRE', transp: 'TRANSPOSER', seqslot: 'SÉQUENCE', undo: 'ANNULER', redo: 'RÉTABLIR', mute: 'SOURDINE', solo: 'SOLO',
       arm: 'ENREGISTREMENT', kbpin: 'CLAVIER ÉPINGLÉ', sel: 'SÉLECTION', trig: 'JOUER', rstyle: 'SON DANS LE STYLE', rfull: 'SON ALÉATOIRE', rpat: 'MOTIF ALÉATOIRE', preset: 'PRESET',
-      page: 'PAGE D’ÉDITION', seqpage: 'PAGE DU SÉQUENCEUR', fxmode: 'PAGE EFFETS', reset: 'VALEUR PAR DÉFAUT' };
+      page: 'PAGE D’ÉDITION', fxmode: 'PAGE EFFETS', reset: 'VALEUR PAR DÉFAUT' };
     if (r.name === 'seqslot') return r.arg === '+1' || r.arg === '-1' ? 'SÉQUENCE ' + (r.arg === '+1' ? 'SUIVANTE' : 'PRÉCÉDENTE') : 'JOUER LA SÉQUENCE ' + ((+r.arg | 0) + 1);
     if (r.name === 'tab') return 'ÉCRAN ' + String(r.arg || '').toUpperCase();
     // [COURBE] action du bouton HAMSTER de l'écran DJ, apprenable comme les autres
@@ -188,7 +188,7 @@ const CTRL = (() => {
       return { djplay: 'LECTURE', djcue: 'CUE', djsync: 'SYNC', djsrc: 'SOURCE VINYLE / INTERNE', djfollow: 'TAMBOUR SUIT LA PLATINE' }[r.name] + D; }
     if (r.name === 'pfxs') return +r.arg === 8 ? 'ENVOI DES RETOURS AUX EFFETS DE JEU' : 'ENVOI AUX EFFETS DE JEU' + t;
     if (r.name === 'pfx') return 'EFFET DE JEU ' + (TB.pfx.names[+r.arg | 0] || '') + ' (TENIR)';
-    if (r.name === 'layer') return { pas: 'PAGE PAS À PAS', save: 'PAGE RÉGLAGES', morph: 'PAGE MORPHING' }[r.arg] || 'PAGE';
+    if (r.name === 'layer') return { pas: 'PAGE ÉDITION', save: 'PAGE RÉGLAGES', morph: 'PAGE MORPHING' }[r.arg] || 'PAGE';
     if (r.name === 'pg') return r.arg === '+1' ? 'PAGE SUIVANTE' : r.arg === '-1' ? 'PAGE PRÉCÉDENTE' : 'PAGE ' + (typeof PAGES !== 'undefined' ? PAGES.name(r.arg) : r.arg);
     if (r.name === 'transp') return 'TRANSPOSER ' + (r.arg === '0' ? '(ANNULER)' : r.arg);
     return (L[r.name] || r.name.toUpperCase()) + t + (r.name === 'preset' || r.name === 'page' ? ' ' + (r.arg2 || r.arg) : '');
@@ -240,7 +240,6 @@ const CTRL = (() => {
       case 'rpat': TB.random.pattern(i); break;
       case 'preset': presetStep(i, r.arg2 === '-1' ? -1 : 1); break;
       case 'page': { const n = ST.pageN ? ST.pageN : ST.fxMode === 2 ? PARAMS.trackFxPages(ST.sel).length : ST.fxMode ? PARAMS.FXPAGES.length : PARAMS.pages(ST.sel).length; ST.page = (ST.page + (r.arg === '-1' ? -1 : 1) + n) % n; break; }
-      case 'seqpage': ST.seqPage = r.arg === '+1' ? (ST.seqPage + 1) % 4 : r.arg === '-1' ? (ST.seqPage + 3) % 4 : Math.max(0, Math.min(3, +r.arg | 0)); ST.follow = false; break;
       case 'fxmode': ST.fxMode = !ST.fxMode; ST.page = 0; break;
       case 'pfxs': { const k = Math.max(0, Math.min(8, +r.arg | 0)), on = !TB.S.kit.pfxs[k]; TB.pfx.send(k, on); commitSoon();
         if (typeof UI !== 'undefined') UI.toast((k < 8 ? 'T' + (k + 1) + ' ' + TB.NAMES[k] : 'RETOURS DELAY · RÉVERB') + (on ? ' → EFFETS DE JEU' : ' : DIRECT (SANS EFFETS DE JEU)')); break; }
@@ -387,8 +386,8 @@ const CTRL = (() => {
     try {
       const o = { sel: ST.sel, smc: ST.smc, smcNames: ST.smcNames, styles: ST.styles, chars: ST.chars, light: ST.light, autoSmc: ST.autoSmc, smcProfile: ST.smcProfile, smcSwap: ST.smcSwap,
         clockIn: ST.clockIn, clockOut: ST.clockOut, userMute: ST.userMute, kbZone: ST.kbZone, kbPin: ST.kbPin, auView: ST.auView, ctrls: ST.ctrls, ledMode: ST.ledMode, ledHold: ST.ledHold, pfxPage: ST.pfxPage, metro: ST.metro,
-        mpage: ST.mpage, mixBank: ST.mixBank, stepEnc: ST.stepEnc, tips: ST.tips, barBas: ST.barBas, hideT: ST.hideT, projet: ST.projet, ecran: ST.ecran, grille: ST.grille, onde: ST.onde, fxView: ST.fxView, fxEng: ST.fxEng, netIn: ST.netIn, netOut: ST.netOut, persoId: ST.persoId, knobXY: ST.knobXY, xyA: ST.xyA, xyHold: ST.xyHold, p4mode: ST.p4mode, p4b: ST.p4b, ecranStyle: ST.ecranStyle, ech: ST.ech, kbOct: ST.kbOct, jeu: ST.jeu, netMode: ST.netMode, quatreAuto: ST.quatreAuto,
-        entrees: ST.entrees, follow: ST.follow, veille: ST.veille,   // options SANS MIDI, écran qui suit la lecture, veille de l'iPad
+        mpage: ST.mpage, mixBank: ST.mixBank, tips: ST.tips, barBas: ST.barBas, hideT: ST.hideT, projet: ST.projet, ecran: ST.ecran, grille: ST.grille, onde: ST.onde, fxView: ST.fxView, fxEng: ST.fxEng, netIn: ST.netIn, netOut: ST.netOut, persoId: ST.persoId, knobXY: ST.knobXY, xyA: ST.xyA, xyHold: ST.xyHold, p4mode: ST.p4mode, p4b: ST.p4b, ecranStyle: ST.ecranStyle, ech: ST.ech, kbOct: ST.kbOct, jeu: ST.jeu, netMode: ST.netMode, quatreAuto: ST.quatreAuto,
+        entrees: ST.entrees, veille: ST.veille,   // options SANS MIDI, veille de l'iPad
         maps: typeof MIDI !== 'undefined' ? MIDI.exportMaps() : [] };
       localStorage.setItem(KEY, JSON.stringify(o));
     } catch (e) { /* stockage indisponible : on continue sans */ }
@@ -396,7 +395,7 @@ const CTRL = (() => {
   function loadUI() {
     try {
       const s = localStorage.getItem(KEY); if (!s) return false; const o = JSON.parse(s);
-      for (const k of ['sel', 'smc', 'smcNames', 'styles', 'chars', 'light', 'autoSmc', 'smcProfile', 'smcSwap', 'clockIn', 'clockOut', 'userMute', 'kbZone', 'kbPin', 'auView', 'ctrls', 'ledMode', 'ledHold', 'pfxPage', 'metro', 'mpage', 'mixBank', 'stepEnc', 'tips', 'barBas', 'hideT', 'projet', 'ecran', 'grille', 'onde', 'fxView', 'fxEng', 'netIn', 'netOut', 'persoId', 'knobXY', 'xyA', 'xyHold', 'p4mode', 'p4b', 'ecranStyle', 'ech', 'kbOct', 'jeu', 'netMode', 'quatreAuto', 'entrees', 'follow', 'veille']) if (o[k] != null) ST[k] = o[k];
+      for (const k of ['sel', 'smc', 'smcNames', 'styles', 'chars', 'light', 'autoSmc', 'smcProfile', 'smcSwap', 'clockIn', 'clockOut', 'userMute', 'kbZone', 'kbPin', 'auView', 'ctrls', 'ledMode', 'ledHold', 'pfxPage', 'metro', 'mpage', 'mixBank', 'tips', 'barBas', 'hideT', 'projet', 'ecran', 'grille', 'onde', 'fxView', 'fxEng', 'netIn', 'netOut', 'persoId', 'knobXY', 'xyA', 'xyHold', 'p4mode', 'p4b', 'ecranStyle', 'ech', 'kbOct', 'jeu', 'netMode', 'quatreAuto', 'entrees', 'veille']) if (o[k] != null) ST[k] = o[k];
       if (ST.metro) TB.metro.set(ST.metro);
       if (!['notes', 'carre', 'reprise', 'eteint'].includes(ST.ledMode)) ST.ledMode = 'notes';
       if (o.maps && typeof MIDI !== 'undefined') MIDI.importMaps(o.maps);

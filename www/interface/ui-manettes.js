@@ -4,7 +4,7 @@
  *   MANETTES iOS     ce que voit GameController, par le module natif : nom, profil, mouvement (accéléromètre, gyroscope) oui ou non,
  *                    puis (SUIVRE) l'état lu 20 fois par seconde : boutons appuyés, axes, mesures du mouvement.
  *   MANETTES PAGE    ce que voit la page par l'API Gamepad (navigator.getGamepads) : boutons et axes.
- *   CLAVIER          chaque touche reçue (key, code). Pendant l'écoute, les touches ne commandent plus l'app (1–8, espace…) ;
+ *   CLAVIER          chaque touche reçue (key, code). Pendant l'écoute, les touches ne commandent plus l'app (1–6, espace…) ;
  *                    l'écoute s'arrête toute seule dès qu'on quitte la section.
  *   MIDI             les appareils MIDI vus et les derniers messages (résumé du moniteur de RÉGLAGES › MIDI).
  *   RAPPORT          tout ce qui a été vu, en texte, à copier et à coller dans la conversation.

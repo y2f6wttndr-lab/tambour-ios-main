@@ -1,5 +1,5 @@
 /* TAMBOUR·5 — interface : REGISTRE DES MODULES (nouvelle interface). Un seul endroit dit ce qu'un iPad fait.
- * Un module réunit : un moteur (ou aucun : télécommande), des écrans, les pages du SMC qu'il montre (■1–■8 de pages.js,
+ * Un module réunit : un moteur (ou aucun : télécommande), des écrans, les pages du SMC qu'il montre (■1–■6 de pages.js,
  * jamais de page vierge), les touches de la barre (MÉMOIRE, DJ, PADS, PERSO), l'écran de départ, et les niveaux d'iPad
  * auxquels il convient :
  *   A = complet (iPad récent : 8 pistes, tous les écrans)
@@ -13,15 +13,15 @@
 const MODULES = (() => {
   'use strict';
   const KEY = 'tambour5.niveau';
-  const ALL = ['mix', 'edit', 'seq', 'pas', 'clav', 'fx', 'morph', 'reg'];
+  const ALL = ['mix', 'edit', 'clav', 'fx', 'morph', 'reg'];
   // ecrans : écrans que le module utilise (U.screens) ; pages : pages du SMC montrées ; touches : mem, dj, pads, perso
   const LIST = [
     { id: 'rythme', n: 'BOÎTE À RYTHMES', d: 'Tout TAMBOUR : 8 pistes, SMC, toutes les pages.', niveaux: ['A'], moteur: 1,
-      ecrans: ['pistes', 'seq', 'clavier', 'effets', 'pas', 'reglages', 'dj', 'sampler'], pages: ALL, touches: ['mem', 'dj', 'pads'], depart: 'mix', eco: 0 },
+      ecrans: ['pistes', 'clavier', 'effets', 'reglages', 'dj', 'sampler'], pages: ALL, touches: ['mem', 'dj', 'pads'], depart: 'mix', eco: 0 },
     // [4 PISTES] iPad plus ancien : 4 pistes tournent (les autres ne calculent rien), chacune avec son moteur ; ÉCO ; écran portrait.
     // Pas sur un iPad de niveau C (TÉLÉCOMMANDE iPAD MINI) : il n'a pas de son, le mode 4 pistes se règle sur l'iPad piloté.
     { id: 'quatre', n: '4 PISTES', d: 'iPad plus ancien : 4 pistes au choix tournent, les autres ne calculent rien (moins de craquements). Le moteur de chaque piste se choisit (batterie, synthé, échantillons…). Écran portrait : 10 touches, grand écran, 4 pistes.', niveaux: ['B'], moteur: 1,
-      ecrans: ['pistes', 'seq', 'pas', 'effets', 'reglages', 'sampler'], pages: ['mix', 'edit', 'seq', 'pas', 'fx', 'reg'], touches: ['mem', 'pads'], depart: 'mix', eco: 1, quatre: [0, 1, 4, 7] },
+      ecrans: ['pistes', 'effets', 'reglages', 'sampler'], pages: ['mix', 'edit', 'fx', 'reg'], touches: ['mem', 'pads'], depart: 'mix', eco: 1, quatre: [0, 1, 4, 7] },
     { id: 'sampler', n: 'SAMPLER', d: '4 banques de 16 pads, forme d’onde, accordage, matrice 2 × 2 à 8 × 8, clavier.', niveaux: ['A', 'B'], moteur: 1,
       ecrans: ['sampler', 'pistes', 'clavier', 'effets', 'reglages'], pages: ['edit', 'clav', 'fx', 'reg'], touches: ['mem', 'pads'], depart: 'sampler', eco: 0 },
     { id: 'padsxy', n: 'PADS + XY', d: 'Pads (patterns, couches) et effets STRAWBERRY / VANILLA de l’écran DJ.', niveaux: ['A', 'B'], moteur: 1,
@@ -34,7 +34,7 @@ const MODULES = (() => {
       ecrans: ['perso', 'pistes', 'reglages'], pages: ['mix', 'reg'], touches: ['perso'], depart: 'perso', eco: 1, remote: 1 },
     // [MODE 4 PISTES] l'écran seul, en portrait, sans pistes ni son : un iPad mini (même sous iOS 12) qui pilote le gros iPad
     { id: 'mini', n: 'TÉLÉCOMMANDE iPAD MINI', d: 'Aucun son ici : les 10 touches et le grand écran du mode 4 pistes, en portrait, sans les pistes. Tout part en MIDI vers le gros iPad (câble, Bluetooth, MIDI réseau), sur le canal 16.', niveaux: ['C'], moteur: 0,
-      ecrans: ['pistes', 'reglages'], pages: ['mix', 'edit', 'seq', 'pas', 'fx', 'reg'], touches: [], depart: 'mix', eco: 1, remote: 1, ecranSeul: 1 },
+      ecrans: ['pistes', 'reglages'], pages: ['mix', 'edit', 'fx', 'reg'], touches: [], depart: 'mix', eco: 1, remote: 1, ecranSeul: 1 },
     { id: 'clavier', n: 'CLAVIER', d: 'Clavier, arpège, gamme, et l’édition du son.', niveaux: ['A', 'B'], moteur: 1,
       ecrans: ['clavier', 'pistes', 'reglages'], pages: ['edit', 'clav', 'reg'], touches: ['mem'], depart: 'clav', eco: 0 }
   ];

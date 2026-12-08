@@ -31,7 +31,7 @@ const NET = (() => {
   for (let i = 0; i < 8; i++) for (let k = 0; k < 8; k++) if (60 + i * 8 + k < 128) nt('lay:' + i + ':' + k, 60 + i * 8 + k);
   const ccId = Object.fromEntries(Object.entries(CC).map(([a, b]) => [b, a])), ntId = Object.fromEntries(Object.entries(NOTE).map(([a, b]) => [b, a]));
   // ce qui ne part pas : la vue de cet écran (page, écran, défilement), pas l'état de l'autre iPad
-  const VUE = /^(tab|pg|page|fxmode|seqpage|layer|kbpin|kboct|win|shift|pfxpage)(:|$)|^ech:(vue|taille):/;
+  const VUE = /^(tab|pg|page|fxmode|layer|kbpin|kboct|shift|pfxpage)(:|$)|^ech:(vue|taille):/;
   // ce qui ne joue pas ici en télécommande : le transport (sinon le moteur démarrerait, avec le son)
   const TRANSPORT = /^(playstop|play|stop|rec|recv|metro)$/;
 

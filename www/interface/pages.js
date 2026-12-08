@@ -1,12 +1,12 @@
-/* TAMBOUR·5 — interface : les 8 PAGES du SMC-Mixer (et de l'écran)
+/* TAMBOUR·5 — interface : les 6 PAGES du SMC-Mixer (et de l'écran)
  *
  * Une page = une façon de se servir du SMC. La page est la même sur le SMC et sur l'iPad :
  *   toucher un onglet en haut de l'écran change ce que font les boutons du SMC ; choisir une page sur le SMC change l'écran.
  *   Sans SMC, tout marche pareil au doigt (onglets, ligne d'aide sous les onglets, touches des tranches).
  *
- *   ■1 MIXEUR · ■2 ÉDITION · ■3 SÉQUENCEUR · ■4 PAS À PAS · ■5 CLAVIER · ■6 EFFETS · ■7 MORPHING · ■8 RÉGLAGES
+ *   ■1 MIXEUR · ■2 ÉDITION · ■3 CLAVIER · ■4 EFFETS · ■5 MORPHING · ■6 RÉGLAGES
  *
- * Sur le SMC : ⏪ = MODE (les carrés ■1–■8 montrent les pages, celle en cours clignote ; un carré choisit, ⏪ annule) ;
+ * Sur le SMC : ⏪ = MODE (les carrés ■1–■6 montrent les pages, celle en cours clignote ; un carré choisit, ⏪ annule) ;
  *   « » = page précédente / suivante. Partout pareil : ⏵ lecture / arrêt · ⏸ enregistrement à la volée (tenir) · ⏺ enregistrement ·
  *   ▲ ▼ piste précédente / suivante · faders = niveaux (sauf MORPHING : son A → son B) · V-pot poussé = valeur par défaut.
  *   ◀ ▶ et ⏩ : selon la page (écrit sous les onglets).
@@ -27,7 +27,7 @@ const PAGES = (() => {
   const fast = () => now() % 240 < 120;
   const kit = () => { if (typeof UI !== 'undefined') UI.kitRev++; };
   const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
-  const LIST = ['mix', 'edit', 'seq', 'pas', 'clav', 'fx', 'morph', 'reg'];
+  const LIST = ['mix', 'edit', 'clav', 'fx', 'morph', 'reg'];
   const ROWS = ['M', 'S', 'R', 'SEL'];          // de haut en bas sur le SMC
   const BASE = { R: 0, S: 8, M: 16, SEL: 24 };   // notes Mackie des rangées
   const D = {};
@@ -92,50 +92,7 @@ const PAGES = (() => {
     }
   };
 
-  // ================= ■3 SÉQUENCEUR =================
-  // M, S = sourdine, solo · R = séquences 1–8 · ■ = séquences 9–16 (allumé = enregistrée, clignote = en cours, rapide = à la mesure suivante)
-  function launch(k) { if (!TB.bank.list[k]) { toast('SÉQUENCE ' + (k + 1) + ' VIDE · ENREGISTREZ-LA DANS LA PAGE RÉGLAGES (■8)'); return; } fire('seqslot:' + k); }
-  const slotLed = (k) => (TB.bank.pending === k ? fast() : TB.bank.slot === k ? blink() : !!TB.bank.list[k]);
-  function lenBy(n, s) { const T = TB.S.pat.t[n]; T.len = clamp(T.len + s, 1, 64); TB.seq.resync(n); CTRL.emit('pattern', n); saveSoon(); }
-  D.seq = {
-    n: 'SÉQUENCEUR', sc: 'seq',
-    rows: {
-      M: row('SOURDINE', () => 'MUTE', (n) => !!ST.userMute[n], (n) => fire('mute:' + n), null, (n) => 'mute:' + n),
-      S: row('SOLO', () => 'SOLO', (n) => !!ST.solo[n], (n) => fire('solo:' + n), null, (n) => 'solo:' + n),
-      R: row('SÉQUENCES 1–8', (n) => 'SÉQ ' + (n + 1), (n) => slotLed(n), (n) => launch(n), null, (n) => 'seqslot:' + n),
-      SEL: row('SÉQUENCES 9–16', (n) => 'SÉQ ' + (n + 9), (n) => slotLed(n + 8), (n) => launch(n + 8), null, (n) => 'seqslot:' + (n + 8))
-    },
-    vpot: { t: 'LONGUEUR DE CHAQUE PISTE', l: () => 'LONGUEUR', d: (n, s) => { const d = ticks('len' + n, s, 2); if (d) lenBy(n, d); }, ring: (n) => (TB.S.pat.t[n].len - 1) / 63,
-      push: (n) => { TB.S.pat.t[n].len = 16; TB.seq.resync(n); CTRL.emit('pattern', n); saveSoon(); }, v: (n) => TB.S.pat.t[n].len + ' PAS' },
-    fader: { t: 'NIVEAU', id: faderLvl },
-    nav: {
-      le: { l: 'PAGE ◀', a: () => fire('seqpage:-1') }, ri: { l: 'PAGE ▶', a: () => fire('seqpage:+1') },
-      ff: { l: 'SUIVRE LA LECTURE', on: () => !!ST.follow, a: () => { ST.follow = !ST.follow; toast(ST.follow ? 'L’ÉCRAN SUIT LA LECTURE' : 'L’ÉCRAN NE SUIT PLUS'); } }
-    }
-  };
-
-  // ================= ■4 PAS À PAS (piste choisie) =================
-  // 32 boutons = 32 pas : M = 1–8, S = 9–16, R = 17–24, ■ = 25–32 (◀ ▶ : pas 33–64)
-  function stepLed(k) {
-    const i = ST.sel, T = TB.S.pat.t[i], idx = (ST.stepWin | 0) * 32 + k, on = idx < T.len && !!T.s[idx].on, pos = TB.playing ? ST.pos[i] : -1;
-    return idx === pos ? !on : on;
-  }
-  const pasRow = (k0) => row('PAS', (n) => String((ST.stepWin | 0) * 32 + k0 + n + 1), (n) => stepLed(k0 + n), (n) => MODES.stepToggle(k0 + n));
-  const encB = () => !!ST.stepEnc;
-  D.pas = {
-    n: 'PAS À PAS', sc: 'pas', layer: 'pas',
-    enter() { ST.stepLast = -1; ST.stepRow = 0; const T = TB.S.pat.t[ST.sel]; ST.stepWin = clamp(ST.stepWin | 0, 0, T.len > 32 ? 1 : 0); },
-    rows: { M: Object.assign(pasRow(0), { t: 'PAS 1–8' }), S: Object.assign(pasRow(8), { t: 'PAS 9–16' }), R: Object.assign(pasRow(16), { t: 'PAS 17–24' }), SEL: Object.assign(pasRow(24), { t: 'PAS 25–32' }) },
-    vpot: { t: () => (encB() ? 'RÉGLAGES DE LA PISTE ET DU DERNIER PAS' : 'NOTE DES 8 PAS DE LA RANGÉE TOUCHÉE'), l: (n) => MODES.encView(encB())[n][0],
-      d: (n, s) => MODES.stepEnc(n, s, encB()), ring: (n) => MODES.stepRing(n, encB()), push: (n) => MODES.stepEncReset(n, encB()) },
-    fader: { t: 'NIVEAU', id: faderLvl },
-    nav: {
-      le: { l: 'PAS 1–32', on: () => !(ST.stepWin | 0), a: () => fire('win:-1') }, ri: { l: 'PAS 33–64', on: () => (ST.stepWin | 0) === 1, a: () => fire('win:+1') },
-      ff: { l: 'MOLETTES : NOTES ⇄ RÉGLAGES', on: encB, a: () => { ST.stepEnc = ST.stepEnc ? 0 : 1; toast(ST.stepEnc ? 'MOLETTES : LONGUEUR · RÉSOLUTION · SENS · DÉCALAGE · PROBA · RATCHET · DURÉE · ACCENT' : 'MOLETTES : NOTES DES PAS'); } }
-    }
-  };
-
-  // ================= ■5 CLAVIER (piste choisie) =================
+  // ================= ■3 CLAVIER (piste choisie) =================
   // 4 rangées = 4 octaves de la gamme (■ en bas = la plus grave) ; voyant allumé = tonique (inversé quand on appuie)
   const held = new Set();
   function scale() { const t = TB.tonal.get(); return t.on ? { r: t.root | 0, i: TB.tonal.SCALES[t.sc].i } : { r: 0, i: [0, 2, 4, 5, 7, 9, 11] }; }
@@ -159,7 +116,7 @@ const PAGES = (() => {
     }
   };
 
-  // ================= ■6 EFFETS (effets de jeu sur tout le mix) =================
+  // ================= ■4 EFFETS (effets de jeu sur tout le mix) =================
   const pk = (n) => (ST.pfxPage | 0) * 8 + n;
   D.fx = {
     n: 'EFFETS', sc: 'effets',
@@ -177,7 +134,7 @@ const PAGES = (() => {
     }
   };
 
-  // ================= ■7 MORPHING (son A → son B, piste par piste) =================
+  // ================= ■5 MORPHING (son A → son B, piste par piste) =================
   D.morph = {
     n: 'MORPHING', sc: 'pistes', layer: 'morph',
     enter() { MORPH.enter(); }, exit() { MORPH.exit(); },
@@ -196,7 +153,7 @@ const PAGES = (() => {
     }
   };
 
-  // ================= ■8 RÉGLAGES (mémoire, tempo, général) =================
+  // ================= ■6 RÉGLAGES (mémoire, tempo, général) =================
   // M, S = enregistrer la séquence 1–8, 9–16 (deux appuis : le voyant clignote, on confirme) · R = enregistrer le son de la piste
   const armS = new Map();
   function saveSeq(k) {
@@ -261,7 +218,7 @@ const PAGES = (() => {
   // au démarrage : on revient à la page d'avant (sauf MORPHING, dont les sons A et B ne sont pas gardés)
   function init() { let id = cur(); if (id === 'morph') id = 'mix'; ST.mpage = id; enter(id); if (typeof UI !== 'undefined' && UI.show) UI.show(D[id].sc); }
 
-  // ================= sélection de page sur un SMC (⏪ MODE puis ■1–■8) =================
+  // ================= sélection de page sur un SMC (⏪ MODE puis ■1–■6) =================
   const msel = new Map();   // appareil → { pick, t }
   function modeToggle(dk, pick) { if (msel.has(dk)) msel.delete(dk); else msel.set(dk, { pick, t: now() }); CTRL.emit('state', 'mode'); }
   const modeOn = (dk) => { const m = msel.get(dk); if (m && now() - m.t > 10000) { msel.delete(dk); return false; } return !!m; };
@@ -270,7 +227,7 @@ const PAGES = (() => {
   const rowOf = (n) => (n <= 7 ? 'R' : n <= 15 ? 'S' : n <= 23 ? 'M' : 'SEL');
   // bouton de tranche (note 0–31)
   function button(page, n, on, dk) {
-    if (modeOn(dk)) { if (on && n >= 24) { const m = msel.get(dk); msel.delete(dk); m.pick(LIST[n - 24]); CTRL.emit('state', 'mode'); } return; }
+    if (modeOn(dk)) { if (on && n >= 24) { const m = msel.get(dk); msel.delete(dk); const id = LIST[n - 24]; if (id) m.pick(id); CTRL.emit('state', 'mode'); } return; }
     const B = (D[page] || D.mix).rows[rowOf(n)]; if (!B) return;
     if (on) { if (B.down) B.down(n & 7); } else if (B.up) B.up(n & 7);
     CTRL.emit('state', 'btn');

@@ -318,7 +318,7 @@ function panel3() {
 
   s += box({ x: 1460, y: 300, w: 400, h: 80, t: 'ÉTAT S (kit · patterns · couches · MIDI)', s: ['localStorage + IndexedDB · annuler / rétablir'], tone: 'glue', ts: 12, code: 'S' });
   s += wire([[1660, 270], [1660, 300]], 'glue');
-  s += box({ x: 1460, y: 410, w: 400, h: 80, t: 'ÉCRANS DE L’INTERFACE', s: ['8 pages · toucher, glisser, pads · rendu à chaque image'], tone: 'out', ts: 12, code: 'interface/ui-*.js' });
+  s += box({ x: 1460, y: 410, w: 400, h: 80, t: 'ÉCRANS DE L’INTERFACE', s: ['6 pages · toucher, glisser, pads · rendu à chaque image'], tone: 'out', ts: 12, code: 'interface/ui-*.js' });
   s += wire([[1460, 450], [1435, 450], [1435, 340], [1410, 340]], 'out', { dash: '4 4' });
   s += label(1438, 408, 'toucher', { fs: 8.2, c: 'out', anchor: 'end' });
 

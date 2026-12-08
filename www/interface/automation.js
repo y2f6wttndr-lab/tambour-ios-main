@@ -206,7 +206,7 @@ const AUTO = (() => {
     }
   }
 
-  // ---------- édition (séquenceur) ----------
+  // ---------- édition des courbes (outils ; l'écran qui les affichait a été retiré) ----------
   function setRange(i, id, k0, k1, v0, v1) {
     const a = ensure(i, id), lo = Math.min(k0, k1), hi = Math.max(k0, k1), st = parse(id).stepped;
     for (let k = lo; k <= hi; k++) { const f = hi === lo ? 1 : (k - k0) / (k1 - k0); let v = v0 < 0 ? -1 : q3(v0 + (v1 - v0) * f); if (st && v >= 0) v = v1; a[Math.max(0, Math.min(N - 1, k))] = v; }

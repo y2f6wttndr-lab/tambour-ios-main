@@ -560,7 +560,7 @@ canvas.env { height: 220px; }
 .pe-bar { margin-top: auto; height: 4px; background: rgba(var(--amb-rgb),.18); border-radius: 2px; }
 .pe-a { display: block; height: 4px; background: var(--amb); border-radius: 2px; }
 
-/* ===== PAGES : barre du haut en deux lignes (onglets des 8 pages + transport, puis la ligne d'aide du SMC) ===== */
+/* ===== PAGES : barre du haut en deux lignes (onglets des 6 pages + transport, puis la ligne d'aide du SMC) ===== */
 .top { flex-direction: column; align-items: stretch; justify-content: space-between; gap: 6px; height: 76px; }
 .top .r1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 46px; }
 .pgtabs { display: flex; gap: 5px; }
@@ -907,7 +907,7 @@ canvas.pat { display: block; width: 216px; height: 216px; }
  * 10 grosses touches en haut · l'écran d'édition en carré (infos + forme d'onde, mode matrice, matrice 8×8, MON MORCEAU,
  * XY, FX, BLOC 1 et BLOC 2) · barre PISTES 1–4 / 5–8, MÉMOIRE, BPM · 4 pistes : fader à gauche, 4 carrés E M S R à côté */
 html.p4 #app { width: 820px; height: 1180px; background-size: cover !important; background-position: center !important; }
-/* les 10 touches : 6 pages (MIXEUR, ÉDITION, SÉQUENCEUR, PAS À PAS, EFFETS, RÉGLAGES) et le transport */
+/* les 10 touches : 6 pages (MIXEUR, ÉDITION, CLAVIER, EFFETS, MORPHING, RÉGLAGES) et le transport */
 html.p4 body.barre-bas header.top { order: 0; flex-direction: column; }
 html.p4 body.barre-bas main.screen { order: 1; }
 html.p4 header.top { height: 64px; }

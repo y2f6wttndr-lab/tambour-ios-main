@@ -65,6 +65,7 @@ Ne jamais modifier les fichiers fabriqués à la main. Voir `sources/moteur/LISE
 - `docs/SYNCHRO-DJ.md` — grille, quantisation, PLL, Link et MIDI.
 - `docs/HANDOFF-SYNCHRO-REEL.md` — protocole de test sur matériel réel.
 - `docs/PROCHAIN-CORRECTIF-SYNCHRO.md` — file de correctifs.
+- `docs/RAPPORT-MATRICE-8x8.md` — ce que la matrice 8×8 couvre du séquenceur retiré, et ce qui manque.
 
 ## Licence
 

@@ -108,7 +108,7 @@ const MEM = (() => {
         body.append(h('div', { class: 'pop-s' }, 'UNE AMBIANCE RÈGLE LE TEMPO, LE SHUFFLE ET LES SONS DU KIT (LA PISTE 5 GARDE LE SIEN) · LES PAS NE CHANGENT PAS · ANNULER ↶ REVIENT AUX SONS D’AVANT'));
         const go = (id) => {
           const r = TB.ambiance.apply(id), a = TB.ambiance.list.find((x) => x.id === r); TB.save(); UI.kitRev++; CTRL.emit('state', 'all');
-          if (a) toast('AMBIANCE ' + a.n.toUpperCase() + ' · ' + a.bpm + ' BPM · GÉNÉRER (SÉQUENCEUR) POUR DES PAS NEUFS');
+          if (a) toast('AMBIANCE ' + a.n.toUpperCase() + ' · ' + a.bpm + ' BPM · LES PAS DU MOTIF NE CHANGENT PAS');
         };
         const row = h('div', { class: 'pop-row' });
         TB.ambiance.list.forEach((a) => row.append(pbtn(a.n.toUpperCase() + ' · ' + a.bpm + ' BPM', () => go(a.id))));

@@ -353,15 +353,15 @@ const MIDI = (() => {
   const NAVLBL = { play: 'LECTURE ⏵', pause: 'PAUSE ⏸', rec: 'ENREGISTREMENT ⏺', mode: 'MODE (⏪)', ff: 'AVANCE ⏩', bl: '«', br: '»', up: '▲', dn: '▼', le: '◀', ri: '▶' };
   const devs = new Map();   // appareil → { key, name, ins, outs, smc, press, leds, own, fpos, fT, fsT, fsV, fsent, ledT, meterT }
   const kOf = (a) => (typeof a === 'string' ? a : a.phys || a.key);
-  function cfg(key) { const C = ST.ctrls || (ST.ctrls = {}); let c = C[key]; if (!c) c = C[key] = { on: 1, type: 'auto', role: 'auto', page2: 'pas', target: -1 }; return c; }
+  function cfg(key) { const C = ST.ctrls || (ST.ctrls = {}); let c = C[key]; if (!c) c = C[key] = { on: 1, type: 'auto', role: 'auto', page2: 'mix', target: -1 }; return c; }
   function isSmcDev(a) { const k = kOf(a), c = cfg(k), d = devs.get(k); return c.type === 'smc' || (c.type === 'auto' && isSmcName(d ? d.name : a.label || a.name || k)); }
   function roleOf(a) {
-    // tout SMC suit la page choisie à l'écran (MIXEUR, SÉQUENCEUR…) ; un SMC n'a sa propre page que s'il est réglé à la main en « second »
+    // tout SMC suit la page choisie à l'écran (MIXEUR, ÉDITION…) ; un SMC n'a sa propre page que s'il est réglé à la main en « second »
     // (avant : le 2e port nommé « SMC » — USB + Bluetooth, ou 2 ports sur iPad — devenait « second », bloqué sur PAS À PAS)
     const c = cfg(kOf(a)); return c.role === 'second' ? 'second' : 'principal';
   }
   // page d'un SMC : le principal suit la page commune (écran) ; un second SMC garde la sienne (choisie avec son propre ⏪)
-  function pageOf(a) { const k = kOf(a); if (roleOf(k) === 'principal') return PAGES.cur(); const p = cfg(k).page2; return PAGES.D[p] ? p : 'pas'; }
+  function pageOf(a) { const k = kOf(a); if (roleOf(k) === 'principal') return PAGES.cur(); const p = cfg(k).page2; return PAGES.D[p] ? p : 'mix'; }
   const pickFor = (d) => (roleOf(d.key) === 'principal' ? (id) => PAGES.go(id)
     : (id) => { cfg(d.key).page2 = id; CTRL.saveSoon(); d.leds.clear(); if (typeof UI !== 'undefined') UI.toast('SMC 2 · ■' + (PAGES.LIST.indexOf(id) + 1) + ' ' + PAGES.name(id)); CTRL.emit('state', 'page'); });
   function navOf(d) { const c = cfg(d.key).nav || {}, o = Object.assign({}, NAVDEF, c); if (c.rew != null && c.mode == null) o.mode = c.rew; delete o.rew; delete o.shift; return o; }

@@ -1,8 +1,7 @@
-/* TAMBOUR·5 — interface : outils du PAS À PAS, de la sauvegarde, du MORPHING, des EFFETS DE JEU et des MACROS
- * Les pages du SMC (et de l'écran) sont dans pages.js : ce fichier ne fait que fournir les gestes qu'elles utilisent.
- * Pas à pas (piste choisie) : 32 boutons = 32 pas (rangée M = 1–8, S = 9–16, R = 17–24, carré = 25–32 ; fenêtre 33–64 ensuite).
- *   Molettes : NOTE des 8 pas de la rangée touchée, ou (⏩ / bouton MOLETTES de l'écran) RÉGLAGES : longueur, résolution, sens,
- *   décalage de la piste, puis probabilité, ratchet, durée, accent du dernier pas touché.
+/* TAMBOUR·5 — interface : outils de la séquence (grille 8×8 de l'écran ÉDITION), de la sauvegarde, du MORPHING, des EFFETS DE JEU et des MACROS
+ * Les pages du SMC (et de l'écran) sont dans pages.js : ce fichier ne fait que fournir les gestes et les réglages qu'elles utilisent.
+ * Grille 8×8 : SEQ choisit un pas ; les molettes règlent la piste (longueur, résolution, sens, décalage) puis le dernier pas touché
+ *   (probabilité, ratchet, durée, accent), ou les notes de sa rangée (page NOTES DE LA RANGÉE).
  * Licence : GPL-3.0 (voir CREDITS.md).
  */
 const MODES = (() => {
@@ -13,30 +12,15 @@ const MODES = (() => {
   const W = 32;
 
   // ancienne commande « layer:… » (affectations MIDI d'avant les pages) : elle ouvre la page correspondante
-  function setLayer(L) { if (typeof PAGES !== 'undefined') PAGES.go({ pas: 'pas', morph: 'morph', save: 'reg', mix: 'mix' }[L] || 'mix'); }
+  function setLayer(L) { if (typeof PAGES !== 'undefined') PAGES.go({ pas: 'edit', morph: 'morph', save: 'reg', mix: 'mix' }[L] || 'mix'); }
 
-  // ---------- pas à pas (piste choisie) ----------
+  // ---------- séquence (piste choisie) ----------
   const stepT = () => TB.S.pat.t[ST.sel];
-  const winOf = (k) => (ST.stepWin | 0) * W + k;
-  function stepToggle(k) {
-    const i = ST.sel, T = stepT(), idx = winOf(k); if (idx > 63) return;
-    if (idx >= T.len) { T.len = Math.min(64, Math.ceil((idx + 1) / 8) * 8); TB.seq.resync(i); toast('LONGUEUR T' + (i + 1) + ' → ' + T.len + ' PAS'); T.s[idx].on = 1; }
-    else { const st = T.s[idx]; st.on = st.on ? 0 : 1; if (!st.on) st.acc = 0; }
-    ST.stepLast = idx; ST.stepRow = k >> 3;
-    if (T.s[idx].on && !TB.playing) auditionStep(i, idx);
-    save(); CTRL.emit('pattern', i);
-  }
-  function stepAccent(k) {
-    const i = ST.sel, T = stepT(), idx = winOf(k); if (idx >= T.len) return;
-    const st = T.s[idx]; if (!st.on) { st.on = 1; st.acc = 1; } else st.acc = st.acc ? 0 : 1;
-    ST.stepLast = idx; toast('PAS ' + (idx + 1) + (st.acc ? ' · ACCENT' : ' · SANS ACCENT')); save(); CTRL.emit('pattern', i);
-  }
   function auditionStep(i, idx) {
     if (!TB.ctx) return; const st = TB.S.pat.t[i].s[idx];
     if (TB.KIND[i] === 'drum') TB.hit(i, st.acc ? 1 : 0.8, TB.tonal.stepNote(i, st.nt || 0));
     else { const n = TB.tonal.stepNote(i, st.nt || 0); TB.noteOn(i, n, 0.8); setTimeout(() => TB.noteOff(i, n), 260); }
   }
-  function win(d) { const T = stepT(); ST.stepWin = clamp((ST.stepWin | 0) + d, 0, 1); ST.seqPage = ST.stepWin * 2; toast('PAS ' + (ST.stepWin * W + 1) + '–' + (ST.stepWin * W + W) + (ST.stepWin * W >= T.len ? ' (AU-DELÀ DE LA LONGUEUR : UN APPUI L’ALLONGE)' : '')); }
   // résolution (quantisation) du pas de la piste : change la vitesse de lecture de la piste
   function span(i) { const T = TB.S.pat.t[i], d = PARAMS.RESL[PARAMS.resOf(T)], q = [1, 2, 4, 4 / 3, 3 / 2][T.div] / [1, 2, 3, 4, 8][T.mul], bars = W * q / 16; return { n: d.n, bars }; }
   function res(i, d) {
@@ -52,14 +36,12 @@ const MODES = (() => {
     TB.seq.resync(i); save(); toast('T' + (i + 1) + ' · ' + T.len + ' PAS');
   }
   function rot(i, d) { const T = TB.S.pat.t[i], L = T.len, a = T.s.slice(0, L); T.s.splice(0, L, ...a.map((_, k) => a[(k - d + L) % L])); save(); toast('T' + (i + 1) + ' DÉCALÉE ' + (d > 0 ? '▶' : '◀')); }
-  function octave(d) { const v = TB.transpose.by(d); TB.save(); toast('TRANSPOSITION ' + (v > 0 ? '+' : '') + v + (Math.abs(d) === 12 ? ' (OCTAVE)' : '')); }
 
-  // encodeurs en pas à pas : V1–V8 = NOTE des 8 pas de la rangée active (celle du dernier pas touché) ;
-  // SHIFT + V1–V8 = longueur, résolution, sens, décalage de la piste, puis probabilité, ratchet, durée, accent du dernier pas.
+  // encodeurs de la grille 8×8 : V1–V8 = NOTE des 8 pas de la rangée active (celle du dernier pas touché) ;
+  // page « PISTE · PAS » = longueur, résolution, sens, décalage de la piste, puis probabilité, ratchet, durée, accent du dernier pas.
   const GTS = [0.25, 0.5, 1, 2, 4, 8, 16], PRL = ['100 %', '90 %', '50 %', '25 %', '10 %'], MODEL = ['AVANT', 'ARRIÈRE', 'PING-PONG', 'HASARD'];
-  const acc = new Float32Array(16);
   const lastStep = () => { const T = stepT(), k = ST.stepLast; return k >= 0 && k < 64 ? T.s[k] : null; };
-  const rowIdx = (n) => (ST.stepWin | 0) * W + ((ST.stepRow | 0) * 8) + n;
+  const rowIdx = (n) => (ST.stepRow | 0) * 8 + n;
   function noteText(i, nt) { return TB.KIND[i] === 'drum' ? (nt > 0 ? '+' : '') + nt : PARAMS.note(TB.tonal.stepNote(i, nt)); }
   const SNOTE = [...Array(8)].map((_, n) => ({
     l: () => 'PAS ' + (rowIdx(n) + 1),
@@ -80,22 +62,6 @@ const MODES = (() => {
       d: (s) => { const st = lastStep(); if (!st) return; const k = Math.max(0, GTS.indexOf(st.gt || 1)); st.gt = GTS[clamp(k + s, 0, 6)]; }, slow: 3 },
     { l: () => 'ACCENT', v: () => { const st = lastStep(); return st ? (st.acc ? 'OUI' : 'NON') : '—'; }, x: () => { const st = lastStep(); return st && st.acc ? 1 : 0; }, d: (s) => { const st = lastStep(); if (st) st.acc = s > 0 ? 1 : 0; }, slow: 2 }];
   const encSet = (shift) => (shift ? SPAR : SNOTE);
-  let encT = 0;
-  function stepEnc(n, d, shift) {
-    const E = encSet(shift)[n]; if (!E || !d) return;
-    const a = n + (shift ? 8 : 0); acc[a] += d; const need = E.slow || 1; if (Math.abs(acc[a]) < need) return;
-    const s = Math.sign(acc[a]); acc[a] = 0; E.d(s);
-    clearTimeout(encT); encT = setTimeout(save, 300); CTRL.emit('pattern', ST.sel);
-  }
-  function stepEncReset(n, shift) {
-    if (!shift) { const k = rowIdx(n); if (k < 64) stepT().s[k].nt = 0; }
-    else { const st = lastStep();
-      if (n === 4 && st) st.pr = 0; else if (n === 5 && st) st.rat = 1; else if (n === 6 && st) st.gt = 1; else if (n === 7 && st) st.acc = 0;
-      else if (n === 2) stepT().mode = 0; else if (n === 1) { const T = stepT(); T.div = 0; T.mul = 0; TB.seq.resync(ST.sel); } }
-    save(); CTRL.emit('pattern', ST.sel);
-  }
-  const stepRing = (n, shift) => { const E = encSet(shift)[n]; return E ? Math.max(0, Math.min(1, E.x())) : 0; };
-  const encView = (shift) => encSet(shift).map((e) => [e.l(), e.v()]);
 
   // ---------- sauvegarde ----------
   function saveSlot(k) { TB.bank.store(k); toast('SÉQUENCE ' + (k + 1) + ' ENREGISTRÉE'); CTRL.emit('state', 'bank'); }
@@ -109,7 +75,6 @@ const MODES = (() => {
     switch (r.name) {
       case 'layer': setLayer(a); return true;
       case 'pg': if (typeof PAGES !== 'undefined') PAGES.go(a); return true;
-      case 'win': win(+a || 0); return true;
       case 'res': res(ST.sel, +a || 0); return true;
       case 'rot': rot(ST.sel, +a || 0); return true;
       case 'len': lenTrack(i, r.arg2 === 'x2' ? 2 : 0.5); return true;
@@ -124,7 +89,7 @@ const MODES = (() => {
     return false;
   }
 
-  return { encSet, setLayer, act, stepToggle, stepAccent, stepEnc, stepEncReset, stepRing, encView, noteText, rowIdx, span, W, saveSlot, saveSound, loadSlot, win, res, auditionStep };
+  return { encSet, setLayer, act, noteText, rowIdx, span, W, saveSlot, saveSound, loadSlot, res, auditionStep };
 })();
 
 /* ---------- MORPHING : chaque piste garde un son A et un son B ; le fader (ou la cible morph:<piste>) passe de l'un à l'autre ---------- */

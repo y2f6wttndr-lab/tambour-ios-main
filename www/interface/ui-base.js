@@ -244,7 +244,7 @@ const UI = (() => {
   }
 
   // ---------- barre du haut ----------
-  // ligne 1 : les 8 PAGES (les mêmes que sur le SMC : ⏪ puis ■1–■8) · métronome · mémoire · ⏵ · ∿● (à la volée, tenir) · ● · ↶ · tempo
+  // ligne 1 : les 6 PAGES (les mêmes que sur le SMC : ⏪ puis ■1–■6) · métronome · mémoire · ⏵ · ∿● (à la volée, tenir) · ● · ↶ · tempo
   // ligne 2 : ce que font les boutons du SMC dans la page, et ▲ ▼ ◀ ▶ ⏩ à toucher (pour jouer sans SMC)
   function topbar() {
     const top = h('header', { class: 'top' });
@@ -524,7 +524,7 @@ const UI = (() => {
       'k_small_on.png', 'key_wide_on.png', 'pad_warm.png', 'pad_red.png', 'sq_on.png', 'sq_acc.png', 'sq_dim.png', 'sq_off.png', 'bulb_on.png', 'fader_sel.png']);
     const main = h('main', { class: 'screen' });
     U.app.prepend(topbar(), main);
-    U.screens.pistes = PISTES.build(); U.screens.seq = SEQ.build(); U.screens.clavier = KEYS.build(); U.screens.effets = EFFETS.build(); U.screens.pas = PAS.build(); U.screens.reglages = REG.build(); if (TB.dj.on) U.screens.dj = DJUI.build();   // [MODULE DJ] coupé : pas d'écran DJ
+    U.screens.pistes = PISTES.build(); U.screens.clavier = KEYS.build(); U.screens.effets = EFFETS.build(); U.screens.reglages = REG.build(); if (TB.dj.on) U.screens.dj = DJUI.build();   // [MODULE DJ] coupé : pas d'écran DJ
     U.screens.pads = PADS.build(); U.screens.perso = PERSO.build();
     U.screens.sampler = SAMPLER.build();   // [NOUVELLE INTERFACE] sampler bâti avec les composants du kit
     for (const k in U.screens) main.append(U.screens[k].el);
@@ -553,7 +553,7 @@ const UI = (() => {
       if (e.key === 'Escape') { closePop(); if (MIDI.learning) MIDI.learnCancel(); else ST.learnMode = false; }
       else if (e.code === 'Space') { e.preventDefault(); CTRL.fire('playstop'); }
       else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); CTRL.fire(e.shiftKey ? 'redo' : 'undo'); }
-      else if (!e.metaKey && !e.ctrlKey && !e.altKey && /^Digit[1-8]$/.test(e.code)) PAGES.go(PAGES.LIST[+e.code.slice(5) - 1]);   // touches 1–8 = pages
+      else if (!e.metaKey && !e.ctrlKey && !e.altKey && /^Digit[1-6]$/.test(e.code)) PAGES.go(PAGES.LIST[+e.code.slice(5) - 1]);   // touches 1–6 = pages
     });
     window.addEventListener('blur', () => { if (ST.recHold) CTRL.fire('recv', false); });
     document.addEventListener('gesturestart', (e) => e.preventDefault());

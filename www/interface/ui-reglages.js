@@ -91,10 +91,10 @@ const REG = (() => {
       out.push(line('COPIER', nm, btn('COPIER CE RÔLE', () => { const C = ROLE.copy(ROLE.cur(), nm.value); ROLE.apply(C.id); open('role'); })));
       const R0 = ROLE.get(ROLE.cur());
       if (ROLE.isMine(R0.id)) {
-        const PN = { mix: 'MIXEUR', edit: 'ÉDITION', seq: 'SÉQUENCEUR', pas: 'PAS À PAS', clav: 'CLAVIER', fx: 'EFFETS', morph: 'MORPHING', reg: 'RÉGLAGES' };
+        const PN = { mix: 'MIXEUR', edit: 'ÉDITION', clav: 'CLAVIER', fx: 'EFFETS', morph: 'MORPHING', reg: 'RÉGLAGES' };
         const pg = h('div', { class: 'rl' }); ROLE.ALL.forEach((id) => pg.append(btn(PN[id], () => { const on = R0.pages.includes(id); if (id === 'reg') return; ROLE.edit(R0.id, { pages: on ? R0.pages.filter((x) => x !== id) : ROLE.ALL.filter((x) => x === id || R0.pages.includes(x)) }); open('role'); }, R0.pages.includes(id) ? 'on' : '')));
         const ks = h('div', { class: 'rl' }); [['mem', 'MÉMOIRE'], ['dj', 'DJ'], ['pads', 'PADS'], ['perso', 'PERSO']].forEach(([id, n]) => ks.append(btn(n, () => { const on = R0.keys.includes(id); ROLE.edit(R0.id, { keys: on ? R0.keys.filter((x) => x !== id) : R0.keys.concat([id]) }); open('role'); }, R0.keys.includes(id) ? 'on' : '')));
-        const st = seg([['mix', 'MIXEUR'], ['edit', 'ÉDITION'], ['seq', 'SÉQ.'], ['clav', 'CLAVIER'], ['dj', 'DJ'], ['sampler', 'SAMPLER'], ['pads', 'PADS'], ['perso', 'PERSO']].map(([v, n]) => ({ n, v })), R0.start, (v) => ROLE.edit(R0.id, { start: v }));
+        const st = seg([['mix', 'MIXEUR'], ['edit', 'ÉDITION'], ['clav', 'CLAVIER'], ['dj', 'DJ'], ['sampler', 'SAMPLER'], ['pads', 'PADS'], ['perso', 'PERSO']].map(([v, n]) => ({ n, v })), R0.start, (v) => ROLE.edit(R0.id, { start: v }));
         const eco = seg(['NON', 'OUI'], R0.eco ? 1 : 0, (v) => ROLE.edit(R0.id, { eco: v }));
         const sk = seg([{ n: '—', v: '' }].concat(SKIN.list().map((s) => ({ n: s.n, v: s.id }))), R0.skin || '', (v) => ROLE.edit(R0.id, { skin: v }));
         const ui = seg([{ n: '—', v: '' }].concat(PERSO.layouts.map((x) => ({ n: x.n, v: x.id }))), R0.ui || '', (v) => ROLE.edit(R0.id, { ui: v }));
@@ -263,7 +263,7 @@ const REG = (() => {
           line('MANETTES', seg(['NON', 'OUI'], ENTREES.options.manettes ? 1 : 0, (v) => ENTREES.regler('manettes', v)), h('span', { class: 'rnote' }, 'boutons = notes, sticks = CC 20 à 23, gâchettes = CC 28 et 29 ; appairez la manette dans les réglages Bluetooth de l’iPad, puis appuyez sur un bouton')),
           line('MOUVEMENT', seg(['NON', 'OUI'], ENTREES.options.mouvement ? 1 : 0, (v) => ENTREES.regler('mouvement', v)), h('span', { class: 'rnote' }, 'gyroscope et accéléromètre des manettes qui le donnent (manette Pro) : CC 24 à 31, 30 fois par seconde'))] : []),
         h('div', { class: 'rl col' }, h('span', { class: 'rk' }, 'APPAREILS'), ins),
-        h('p', { class: 'rpara' }, 'SMC-Mixer en mode DAW : branchez-le et passez de page en page (onglets du haut, ou ⏪ puis un carré ■1–■8 sur le SMC, « » = page précédente / suivante). Ce que fait chaque bouton dans chaque page : section PAGES DU SMC. Pour vos propres affectations : MES AFFECTATIONS (mode apprentissage).'),
+        h('p', { class: 'rpara' }, 'SMC-Mixer en mode DAW : branchez-le et passez de page en page (onglets du haut, ou ⏪ puis un carré ■1–■6 sur le SMC, « » = page précédente / suivante). Ce que fait chaque bouton dans chaque page : section PAGES DU SMC. Pour vos propres affectations : MES AFFECTATIONS (mode apprentissage).'),
         line('VOYANT DE PISTE', seg([{ n: 'À CHAQUE NOTE', v: 'notes' }, { n: 'CARRÉ ■ À CHAQUE NOTE', v: 'carre' }, { n: 'REPRISE DU FADER', v: 'reprise' }, { n: 'ÉTEINT', v: 'eteint' }], ST.ledMode || 'notes', (v) => { ST.ledMode = v; CTRL.saveSoon(); }), test),
         line('DURÉE DE L’ÉCLAT', hold, h('span', { class: 'rnote' }, 'allongez si le voyant rate des notes, raccourcissez si les notes rapides se fondent')),
         h('p', { class: 'rpara' }, 'Le voyant au-dessus de chaque fader du SMC clignote quand le fader n’est pas à la valeur que le logiciel lui renvoie (le SMC ne sait pas encore l’allumer fixe). À CHAQUE NOTE : TAMBOUR·5 renvoie la position exacte de chaque fader (voyant éteint) et le fait clignoter un court instant à chaque note de la piste ; bougez une fois chaque fader après avoir branché le SMC, pour que sa position soit connue. CARRÉ ■ : c’est le voyant du carré de la piste qui s’allume à chaque note. REPRISE : le voyant clignote tant que le fader n’a pas rejoint la valeur (après un changement de page). ESSAYER fait passer un éclat de la tranche 1 à la tranche 8.'),
@@ -322,9 +322,9 @@ const REG = (() => {
             m('◀ ▶', I.le + ' / ' + I.ri), m('⏩', I.ff)));
       };
       return [
-        h('p', { class: 'rpara' }, 'Huit pages, les mêmes sur l’écran et sur le SMC-Mixer : toucher un onglet en haut change ce que font les boutons du SMC ; sur le SMC, ⏪ (MODE) fait clignoter les carrés, un carré ■1–■8 choisit la page, « » passe à la page précédente / suivante. Pas de SHIFT (celui du SMC n’envoie rien), pas d’appui long : chaque bouton fait une seule chose dans une page.'),
+        h('p', { class: 'rpara' }, 'Six pages, les mêmes sur l’écran et sur le SMC-Mixer : toucher un onglet en haut change ce que font les boutons du SMC ; sur le SMC, ⏪ (MODE) fait clignoter les carrés, un carré ■1–■6 choisit la page, « » passe à la page précédente / suivante. Pas de SHIFT (celui du SMC n’envoie rien), pas d’appui long : chaque bouton fait une seule chose dans une page.'),
         h('div', { class: 'maps' },
-          h('div', { class: 'mrow smc' }, h('span', {}, 'PARTOUT'), h('span', {}, '⏵ lecture / arrêt · ⏸ enregistrement à la volée tant qu’on le tient · ⏺ enregistrement (armé : ⏵ ou une note le lance) · ▲ ▼ piste précédente / suivante · V-pot poussé = valeur par défaut · touches 1–8 du clavier d’ordinateur = pages')),
+          h('div', { class: 'mrow smc' }, h('span', {}, 'PARTOUT'), h('span', {}, '⏵ lecture / arrêt · ⏸ enregistrement à la volée tant qu’on le tient · ⏺ enregistrement (armé : ⏵ ou une note le lance) · ▲ ▼ piste précédente / suivante · V-pot poussé = valeur par défaut · touches 1–6 du clavier d’ordinateur = pages')),
           h('div', { class: 'mrow smc' }, h('span', {}, 'À L’ÉCRAN'), h('span', {}, 'la ligne sous les onglets rappelle la page ; ▲ ▼ ◀ ▶ ⏩ s’y touchent, comme sur le SMC'))),
         line('MODE 4 PISTES', seg(['AUTO (iPAD EN PORTRAIT)', 'TOUJOURS', 'JAMAIS'], { oui: 1, non: 2 }[ST.p4mode] || 0, (v) => { ST.p4mode = ['auto', 'oui', 'non'][v]; CTRL.saveSoon(); }),
           seg(['PISTES 1–4', 'PISTES 5–8'], ST.p4b | 0, (v) => QUATRE.banque(v)),
@@ -438,14 +438,14 @@ const REG = (() => {
         t('DEUX DOIGTS / MAJ', 'réglage fin pendant qu’on glisse'),
         t('DOUBLE TAP', 'valeur par défaut'),
         t('APPUI LONG', 'menu du contrôle : MIDI learn, oubli, valeur par défaut'),
-        t('SÉQUENCEUR', 'tap = pas allumé/éteint · glisser le long de la rangée = peindre · vers le haut = accent · appui long = réglages du pas · ⚙ = longueur, vitesse, sens'),
+        t('MATRICE 8×8', 'tap = allumer / éteindre · glisser le long de la rangée = peindre · vers le haut = accent · appui long = accent · SEQ : toucher = choisir le pas, molettes = ses réglages'),
         t('PADS (BRANCHÉ)', 'JOUER (tenir pour les notes longues) · STYLE (appui long : choix du style) · ALÉA · MOTIF'),
         t('ÉCRAN D’ÉDITION', 'ÉDITION · Tn ouvre les sons (styles, presets, texte chanté) · ◀ ▶ change de page · EFFETS édite le delay, la réverb, le master'),
         t('CLAVIER', 'espace = lecture/stop · Ctrl/Cmd+Z = annuler · Maj+Ctrl/Cmd+Z = rétablir · Échap = fermer'),
         t('ENREGISTRER', '● arme l’enregistrement (▶ ou une note le lance) : notes et gestes s’écrivent jusqu’à ce qu’on réappuie · ∿● (⏸ du SMC) enregistre tant qu’on le tient, puis rejoue'),
-        t('AUTOMATIONS', 'au séquenceur, ∿ sur une ligne : la liste des automations enregistrées ; en choisir une affiche sa courbe, modifiable au doigt'),
+        t('AUTOMATIONS', 'enregistrées à la volée (∿● tenu, ou ● armé) : tout geste touché devient une courbe, rejouée dès qu’on relâche'),
         t('EFFETS', 'page EFFETS : 16 effets de jeu sur tout le mix (doigt posé = effet, hauteur = réglage) · page ÉDITION, FX PISTE : les effets de chaque piste'),
-        t('PAGES', 'les onglets du haut (ou les touches 1–8) choisissent la page ; le SMC suit, et inversement (⏪ puis un carré sur le SMC)'))];
+        t('PAGES', 'les onglets du haut (ou les touches 1–6) choisissent la page ; le SMC suit, et inversement (⏪ puis un carré sur le SMC)'))];
     }
   };
 
@@ -494,9 +494,9 @@ const REG = (() => {
         } else if (s === 'gen') {
           group('GÉNÉRAL', [['bpm', 'TEMPO'], ['shuf', 'SHUFFLE'], ['grv', 'GROOVE']]);
           group('TRANSPORT ET NAVIGATION', [['playstop', 'LECTURE / STOP'], ['play', 'LECTURE'], ['stop', 'STOP'], ['rec', 'ENREGISTREMENT À LA VOLÉE (●)'], ['undo', 'ANNULER'], ['redo', 'RÉTABLIR'],
-            ['sel:-1', 'PISTE PRÉCÉDENTE'], ['sel:+1', 'PISTE SUIVANTE'], ['page:-1', 'PAGE D’ÉDITION ◀'], ['page:+1', 'PAGE D’ÉDITION ▶'], ['fxmode', 'PAGE EFFETS'], ['seqpage:0', 'SÉQUENCEUR 1–16'], ['seqpage:1', 'SÉQUENCEUR 17–32'], ['seqpage:2', 'SÉQUENCEUR 33–48'], ['seqpage:3', 'SÉQUENCEUR 49–64'], ['seqpage:-1', 'PAGE SÉQ. ◀'], ['seqpage:+1', 'PAGE SÉQ. ▶']]);
+            ['sel:-1', 'PISTE PRÉCÉDENTE'], ['sel:+1', 'PISTE SUIVANTE'], ['page:-1', 'PAGE D’ÉDITION ◀'], ['page:+1', 'PAGE D’ÉDITION ▶'], ['fxmode', 'PAGE EFFETS']]);
           group('PAGES', PAGES.LIST.map((id, k) => ['pg:' + id, '■' + (k + 1) + ' ' + PAGES.name(id)]).concat([['pg:-1', 'PAGE PRÉCÉDENTE'], ['pg:+1', 'PAGE SUIVANTE']]));
-          group('ENREGISTREMENT ET PAS', [['recv', 'ENREGISTREMENT À LA VOLÉE (TENIR)'], ['metro', 'MÉTRONOME'], ['trkfx:sel', 'EFFETS DE LA PISTE CHOISIE'], ['res:-1', 'RÉSOLUTION ◀'], ['res:+1', 'RÉSOLUTION ▶'], ['win:-1', 'PAS 1–32'], ['win:+1', 'PAS 33–64'], ['double', '×2']]);
+          group('ENREGISTREMENT ET PAS', [['recv', 'ENREGISTREMENT À LA VOLÉE (TENIR)'], ['metro', 'MÉTRONOME'], ['trkfx:sel', 'EFFETS DE LA PISTE CHOISIE'], ['res:-1', 'RÉSOLUTION ◀'], ['res:+1', 'RÉSOLUTION ▶'], ['double', '×2']]);
           group('SÉQUENCES ET TRANSPOSITION', [...Array(16)].map((_, k) => ['seqslot:' + k, 'SÉQUENCE ' + (k + 1)]).concat([['transp:-1', 'TRANSPOSER −1'], ['transp:+1', 'TRANSPOSER +1'], ['transp:-12', 'OCTAVE −'], ['transp:+12', 'OCTAVE +'], ['transp:0', 'TRANSPOSITION 0']]));
         } else {
           const i = +s;
