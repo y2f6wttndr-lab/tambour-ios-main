@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAMPLER · clavier + AZERTY · maquette</title>
+<style>
+/* Maquette seulement : pas de moteur, pas de son. Pas de matrice ni de pads. */
+:root{--bg:#f3f5ee;--panel:#fff;--ink:#1a1e1b;--mute:#5d665f;--line:#d8ddd2;--acc:#e0442a;--acc2:#1f6f5c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:14px 14px 20px}
+h1{font-size:22px;margin:4px 0}
+.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,input{font:inherit;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}
+button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px}
+.small{font-size:12px;color:var(--mute)}
+/* clavier musical */
+.keys{position:relative;display:flex;height:130px;user-select:none}
+.k{flex:1;border:1px solid #999;border-radius:0 0 5px 5px;background:#fff;color:#333;font-size:10px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;cursor:pointer}
+.k:active,.k.hit{background:#bfe3d6}
+.k.b{position:absolute;top:0;height:62%;width:3.6%;background:#222;color:#fff;border-color:#000;z-index:2;padding-bottom:3px}
+/* clavier AZERTY (saisie seulement) */
+.az{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.az .line{display:flex;justify-content:center;gap:5px}
+.az button{min-width:34px;min-height:38px;padding:0 6px;font-family:ui-monospace,monospace}
+.az button.wide{min-width:120px}
+#text{width:100%;min-height:42px;font-size:16px}
+.hidden{display:none}
+</style></head><body><main>
+<h1>SAMPLER · clavier de jeu + clavier AZERTY</h1>
+<p class="sub">Maquette sans moteur ni son. Le sampler garde les deux claviers ; les modes créent des échantillons qui vont ensuite dans le sampler.</p>
+
+<div class="card">
+  <h2>Modes depuis le sampler</h2>
+  <div class="row">
+    <button id="mFred">Fredonne → MIDI</button>
+    <button id="mTts">Texte-parole</button>
+    <button id="mNone" class="on">Sampler</button>
+  </div>
+</div>
+
+<!-- Clavier de jeu : toujours présent -->
+<div class="card">
+  <h2>Clavier de jeu</h2>
+  <div class="keys" id="keys"></div>
+  <p class="small">Joue les notes ici. Il sert à corriger une note ou à jouer une phrase.</p>
+</div>
+
+<!-- Clavier AZERTY : apparaît pour écrire (nom, phrase, sauvegarde) -->
+<div class="card" id="azCard">
+  <h2>Clavier AZERTY (saisie seulement)</h2>
+  <input id="text" placeholder="tape le nom ou la phrase">
+  <div class="az" id="az"></div>
+  <div class="row" style="margin-top:8px"><button id="save" class="on">Sauvegarder l'échantillon</button></div>
+  <p class="small">Ce clavier ne joue aucune note. Il s'affiche pour nommer ce qu'on sauvegarde.</p>
+</div>
+
+<!-- Mode Fredonne -->
+<div class="card hidden" id="cFred">
+  <h2>Fredonne → MIDI (créer un échantillon)</h2>
+  <p class="small">Enregistre ta voix, corrige les notes avec le clavier de jeu, puis sauvegarde le résultat dans le sampler.</p>
+  <div class="row"><button>● Enregistrer</button><button>Stop</button><button>Exporter le .mid</button></div>
+</div>
+
+<!-- Mode Texte-parole -->
+<div class="card hidden" id="cTts">
+  <h2>Texte-parole (créer un échantillon)</h2>
+  <p class="small">Tape la phrase avec le clavier AZERTY, joue-la avec le clavier de jeu, puis sauvegarde.</p>
+  <div class="row"><button>Écouter</button><button>Sauvegarder</button></div>
+</div>
+
+<!-- Échantillons prêts dans le sampler (pas de pads) -->
+<div class="card">
+  <h2>Échantillons dans le sampler</h2>
+  <div class="row" id="samples"><span class="small">Aucun pour l'instant.</span></div>
+  <p class="small">Après sauvegarde, le son apparaît ici. Le chargement sur un pad se fera plus tard, dans le sampler.</p>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+
+/* clavier de jeu : deux octaves, C3 à B4 */
+const NAMES=['Do','Do#','Ré','Ré#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+const keys=$('keys');
+for(let m=48;m<=71;m++){const pc=m%12,black=[1,3,6,8,10].includes(pc);
+  const d=document.createElement('div');d.className='k'+(black?' b':'');d.textContent=black?'':NAMES[pc];
+  d.onpointerdown=()=>d.classList.add('hit');d.onpointerup=d.onpointerleave=()=>d.classList.remove('hit');
+  keys.appendChild(d);}
+/* position des touches noires */
+let w=0;[...keys.children].forEach(k=>{if(!k.classList.contains('b'))w++;});
+let white=-1;[...keys.children].forEach(k=>{if(!k.classList.contains('b')){white++;return;}
+  k.style.left=`calc(${(white+1)*100/w}% - 1.8%)`;k.style.flex='none';k.style.position='absolute';});
+
+/* clavier AZERTY : saisie seulement */
+const rows=[['A','Z','E','R','T','Y','U','I','O','P'],['Q','S','D','F','G','H','J','K','L','M'],['W','X','C','V','B','N']];
+const az=$('az');
+rows.forEach(r=>{const l=document.createElement('div');l.className='line';
+  r.forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{$('text').value+=c;};l.appendChild(b);});
+  az.appendChild(l);});
+const l=document.createElement('div');l.className='line';
+[['ESPACE',()=>{$('text').value+=' ';}],['⌫',()=>{$('text').value=$('text').value.slice(0,-1);}]].forEach(([t,f])=>{
+  const b=document.createElement('button');b.textContent=t;b.className='wide';b.onclick=f;l.appendChild(b);});
+az.appendChild(l);
+
+/* modes : seulement un panneau à la fois */
+function mode(id){
+  ['mFred','mTts','mNone'].forEach(x=>$(x).classList.toggle('on',x===id));
+  $('cFred').classList.toggle('hidden',id!=='mFred');
+  $('cTts').classList.toggle('hidden',id!=='mTts');
+}
+$('mFred').onclick=()=>mode('mFred');
+$('mTts').onclick=()=>mode('mTts');
+$('mNone').onclick=()=>mode('mNone');
+
+/* sauvegarde : maquette, ajoute un nom dans la liste */
+$('save').onclick=()=>{const n=$('text').value.trim()||'sans nom';
+  const s=$('samples');if(s.querySelector('.small'))s.innerHTML='';
+  const t=document.createElement('span');t.className='tag';t.textContent=n;t.style.cssText='display:inline-block;padding:4px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg)';s.appendChild(t);
+  $('text').value='';};
+})();
+</script>
+</main></body></html>

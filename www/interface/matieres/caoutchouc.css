@@ -1,0 +1,173 @@
+/* TAMBOUR·5 — charte matières · CAOUTCHOUC ET SILICONE
+ * touches colorées des tranches (EDIT, MUTE, SOLO, REC/FX), transport, flèches de preset,
+ * pads JOUER / STYLE / ALÉA / MOTIF et leur lit, pas du séquenceur, cases du PAS À PAS.
+ * Caoutchouc satiné : un reflet large et diffus, jamais une tache blanche nette. Éteint : plus sombre et moins saturé.
+ * Allumé : la lumière vient de l'intérieur (cœur presque blanc → couleur → bord plus chaud) et déborde sur la façade.
+ * Licence : GPL-3.0 (voir CREDITS.md). */
+
+/* ---------- couleurs par touche (repos : reflet, base, bord ; allumée : cœur, corps, bord, halo) ---------- */
+.key.m-k_edit  { --c-hi: #F2CDA9; --c: #E3B086; --c-lo: #BF8559; --l-coeur: #FFEBC4; --l-corps: #FDBE5C; --l-bord: #C0702D; --l-halo: 251, 173, 84; }
+.key.m-k_mute  { --c-hi: #C6ACA8; --c: #AB918D; --c-lo: #826A65; --l-coeur: #FBE6F1; --l-corps: #DDA9C9; --l-bord: #98678A; --l-halo: 220, 150, 200; }
+.key.m-k_solo  { --c-hi: #B9D2CC; --c: #98B6AF; --c-lo: #6F8E87; --l-coeur: #E4FCF6; --l-corps: #8FDBCB; --l-bord: #4B998B; --l-halo: 120, 215, 195; }
+.key.m-k_rec   { --c-hi: #A9AF8D; --c: #8C9370; --c-lo: #686E4E; --l-coeur: #E8F8CF; --l-corps: #AAD67E; --l-bord: #5E8F3A; --l-halo: 160, 215, 110; }
+.key.m-cap_blue { --c-hi: #92C0E7; --c: #65A2D8; --c-lo: #3C74A8; }
+.key.m-cap_teal { --c-hi: #98DBD1; --c: #6CC5B8; --c-lo: #42978B; }
+.key.m-tr_play { --c-hi: #F5BA72; --c: #EB9738; --c-lo: #B4661B; --l-coeur: #FFE4B4; --l-corps: #FB952D; --l-bord: #BF5A10; --l-halo: 251, 149, 45; }
+.key.m-tr_loop { --c-hi: #86CD8D; --c: #59B262; --c-lo: #357C3E; --l-coeur: #DDFFCE; --l-corps: #52E039; --l-bord: #2C9622; --l-halo: 82, 224, 57; }
+.key.m-tr_rec  { --c-hi: #E3806F; --c: #CF4B3C; --c-lo: #932B20; --l-coeur: #FFD0C6; --l-corps: #F92836; --l-bord: #AE121C; --l-halo: 249, 40, 54; }
+.key.m-tr_stop { --c-hi: #86B1DD; --c: #548FCB; --c-lo: #2F629C; --l-coeur: #DDEEFF; --l-corps: #4C9BF0; --l-bord: #24609E; --l-halo: 80, 150, 240; }
+
+/* ---------- 6 et 15. touche en caoutchouc coloré, au repos ---------- */
+.key.m-k_edit::before, .key.m-k_mute::before, .key.m-k_solo::before, .key.m-k_rec::before,
+.key.m-cap_blue::before, .key.m-cap_teal::before, .key.tr::before {
+  background:
+    radial-gradient(120% 95% at 30% 14%, var(--c-hi), rgba(255, 255, 255, 0) 58%),     /* reflet satiné, large et diffus */
+    radial-gradient(130% 125% at 48% 40%, var(--c) 46%, var(--c-lo) 100%);             /* bords arrondis plus sombres */
+  background-color: var(--c);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .3),
+    inset 0 -2px 2.5px rgba(var(--ombre), .3),             /* épaisseur, en bas */
+    0 0 0 .5px rgba(var(--ombre), .42),
+    var(--elev-2),
+    0 0 0 2px rgba(var(--ombre), .06), 0 1px 0 2px rgba(var(--reflet), .5);   /* logement */
+}
+.key.m-k_edit.down::before, .key.m-k_mute.down::before, .key.m-k_solo.down::before, .key.m-k_rec.down::before,
+.key.m-cap_blue.down::before, .key.m-cap_teal.down::before, .key.tr.down::before {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 1px 3px rgba(var(--ombre), .25), 0 0 0 .5px rgba(var(--ombre), .45), var(--elev-1),
+    0 0 0 2px rgba(var(--ombre), .07), 0 1px 0 2px rgba(var(--reflet), .45); }
+
+/* ---------- allumée : la couleur vient de l'intérieur ---------- */
+.key.on.m-k_edit::before, .key.on.m-k_mute::before, .key.on.m-k_solo::before, .key.on.m-k_rec::before, .key.tr.lit::before {
+  background:
+    radial-gradient(110% 80% at 30% 12%, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 50%),
+    radial-gradient(85% 88% at 50% 50%, var(--l-coeur) 0%, var(--l-corps) 52%, var(--l-bord) 100%);
+  background-color: var(--l-corps);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .5),
+    inset 0 0 7px rgba(var(--l-halo), .7),                 /* lueur interne */
+    inset 0 -1.5px 2px rgba(var(--ombre), .18),
+    0 0 0 .5px rgba(var(--ombre), .35),
+    var(--elev-2),
+    0 0 12px 1px rgba(var(--l-halo), .42);                 /* lumière émise sur la façade */
+}
+.key.on.m-k_edit.down::before, .key.on.m-k_mute.down::before, .key.on.m-k_solo.down::before, .key.on.m-k_rec.down::before, .key.tr.lit.down::before {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 0 9px rgba(var(--l-halo), .8), 0 0 0 .5px rgba(var(--ombre), .35), var(--elev-1), 0 0 14px 2px rgba(var(--l-halo), .5); }
+.key.m-k_edit span, .key.m-k_mute span, .key.m-k_solo span, .key.m-k_rec span { color: #1A1410; text-shadow: 0 .5px 0 rgba(255, 255, 255, .24); }   /* contraste ≥ 5,7 sur la base */
+.key.on.m-k_edit span, .key.on.m-k_mute span, .key.on.m-k_solo span, .key.on.m-k_rec span { color: #2A1606; text-shadow: 0 .5px 0 rgba(255, 255, 255, .45); }
+
+/* ---------- transport : grosses touches carrées rétroéclairées ; icônes légèrement gravées ---------- */
+.key.tr span.ico, .key.cap span.ico { color: rgba(26, 20, 16, .93); opacity: 1; text-shadow: 0 1px 0 rgba(255, 255, 255, .3), 0 -.5px 0 rgba(var(--ombre), .25); }
+.key.tr.lit span.ico { color: rgba(40, 14, 2, .86); text-shadow: 0 1px 0 rgba(255, 255, 255, .45); }
+.key.tr::after, .key.tr.rec::after, .top .tr.vol.lit::after { inset: -8px; z-index: -1; border-radius: 16px; mix-blend-mode: normal;
+  background: radial-gradient(closest-side, rgba(var(--l-halo), .5) 62%, rgba(var(--l-halo), .16) 82%, rgba(var(--l-halo), 0)); }
+.top .tr.rec.lit.blink { animation: recblink2 1s steps(2) infinite; }
+@keyframes recblink2 { 50% { opacity: .62; } }
+
+/* ---------- 13. lit de pads : cuvette moulée, tapis de caoutchouc à grain fin et irrégulier ---------- */
+.tray { box-shadow: 0 0 0 1px rgba(var(--ombre), .28), 0 1px 0 1px rgba(var(--reflet), .72); border-radius: 3px; }
+.tray > img {
+  object-position: -9999px 0; border-radius: 3px;
+  background:
+    url(../textures/tapis-grain.webp) 0 0 / 160px 160px,
+    radial-gradient(ellipse 90% 70% at 28% 16%, rgba(255, 246, 226, .3), rgba(255, 246, 226, 0) 70%),
+    linear-gradient(180deg, var(--lit-2) 0%, #CDAE80 18%, var(--lit-1) 55%, #D6BC92 100%);
+  /* creux : sombre en haut, clair en bas */
+  box-shadow: inset 0 1px 1px rgba(var(--ombre), .5), inset 0 4px 7px rgba(97, 76, 61, .5), inset 2px 0 4px rgba(97, 76, 61, .18), inset 0 -1px 0 rgba(var(--reflet), .55);
+}
+
+/* ---------- 14. pads en silicone translucide épais ---------- */
+.pad::before {
+  content: ''; position: absolute; inset: 0; border-radius: 9px; pointer-events: none; transition: transform .05s;
+  background:
+    url(../textures/silicone-grain.webp) 0 0 / 96px 96px,
+    radial-gradient(95% 75% at 30% 18%, rgba(255, 232, 206, .2), rgba(255, 232, 206, 0) 60%),
+    linear-gradient(180deg, rgba(255, 232, 206, .1), rgba(255, 232, 206, 0) 30%, rgba(14, 8, 5, 0) 72%, rgba(14, 8, 5, .3)),
+    radial-gradient(130% 120% at 50% 40%, var(--pad-repos-hi) 0%, var(--pad-repos) 48%, var(--pad-repos-lo) 85%, var(--pad-repos-bord) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 230, 200, .16),
+    inset 0 -3px 4px rgba(14, 8, 5, .4),                   /* épaisseur */
+    0 0 0 .5px rgba(30, 20, 14, .6),
+    0 0 0 1.5px rgba(97, 76, 61, .22), 0 0 5px 1px rgba(97, 76, 61, .3),   /* occlusion au pied du pad */
+    var(--elev-3);
+}
+.pad > img { visibility: hidden; }
+/* calques allumés : la couleur dans la masse, et un halo sur le lit (dans la marge de 14 px autour du pad) */
+.pad > img.pw, .pad > img.pr {
+  visibility: visible; max-width: none; box-sizing: border-box; padding: 14px; object-position: -9999px 0; border-radius: 23px;
+  transition: opacity .3s ease-out, transform .05s;
+}
+.pad > img.pw { background:
+  radial-gradient(100% 78% at 30% 16%, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 52%) content-box,
+  radial-gradient(76% 76% at 50% 48%, var(--pad-coeur) 0%, var(--pad-corps) 36%, #F0A447 72%, var(--pad-bord) 100%) content-box,
+  radial-gradient(closest-side, rgba(250, 196, 90, .52), rgba(250, 186, 80, .2) 72%, rgba(250, 186, 80, 0)) border-box; }
+.pad > img.pr { background:
+  radial-gradient(100% 78% at 30% 16%, rgba(255, 255, 255, .4), rgba(255, 255, 255, 0) 52%) content-box,
+  radial-gradient(76% 76% at 50% 48%, var(--alea-coeur) 0%, var(--alea-corps) 36%, #E5654B 72%, var(--alea-bord) 100%) content-box,
+  radial-gradient(closest-side, rgba(253, 125, 93, .5), rgba(253, 110, 80, .2) 72%, rgba(253, 110, 80, 0)) border-box; }
+.pad span { color: rgba(255, 236, 214, .74); text-shadow: 0 -.5px 0 rgba(10, 6, 4, .55), 0 .5px 0 rgba(255, 230, 200, .12); z-index: 1; }
+.pad.warm span, .pad.red span { color: rgba(58, 22, 2, .8); text-shadow: 0 .5px 0 rgba(255, 245, 220, .5); }
+/* appui : le pad s'écrase un peu, l'ombre se réduit, la lueur se renforce ; la zone tactile ne change pas */
+.pad.down::before { transform: translateY(1px) scale(.97);
+  box-shadow: inset 0 1px 0 rgba(255, 230, 200, .12), inset 0 -2px 3px rgba(14, 8, 5, .35), 0 0 0 .5px rgba(30, 20, 14, .6), 0 0 0 1.5px rgba(97, 76, 61, .25), 0 0 4px 1px rgba(97, 76, 61, .3), var(--elev-1); }
+.pad.down > img.pw, .pad.down > img.pr { transform: translateY(1px) scale(.97); }
+.pad.down span { transform: translateY(1px); }
+.pad.down.warm > img.pw, .pad.down.red > img.pr { filter: brightness(1.07); }
+
+/* ---------- pas du séquenceur : petits pads de silicone (éteint, allumé, accent, tête de lecture) ---------- */
+.sb {
+  max-width: none; box-sizing: border-box; padding: 3px; object-position: -9999px 0; border-radius: 9px;
+  background:
+    url(../textures/silicone-grain.webp) 0 0 / 96px 96px content-box,
+    radial-gradient(95% 75% at 30% 18%, rgba(255, 232, 206, .2), rgba(255, 232, 206, 0) 60%) content-box,
+    linear-gradient(180deg, rgba(255, 232, 206, .12), rgba(255, 232, 206, 0) 26%, rgba(14, 8, 5, 0) 70%, rgba(14, 8, 5, .34)) content-box,
+    radial-gradient(130% 120% at 50% 40%, var(--pad-repos-hi) 0%, var(--pad-repos) 48%, var(--pad-repos-lo) 86%, var(--pad-repos-bord) 100%) content-box;
+  /* les ombres prennent la forme du pad (rétrécie de 3 px) : contact, portée, occlusion */
+  box-shadow: 0 1.5px 1px -3px rgba(var(--ombre), .6), 1.5px 4px 6px -3px rgba(var(--ombre), .38), 0 0 4px -1px rgba(97, 76, 61, .35);
+}
+.sb[data-s="on"], .sb[data-s="acc"] {
+  background:
+    radial-gradient(100% 78% at 30% 16%, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 52%) content-box,
+    radial-gradient(72% 72% at 50% 50%, var(--pad-coeur) 0%, var(--pad-corps) 34%, #F0A447 72%, var(--pad-bord) 100%) content-box;
+  box-shadow: 0 1.5px 1px -3px rgba(var(--ombre), .45), 1.5px 4px 6px -3px rgba(var(--ombre), .25), 0 0 10px -1px rgba(250, 176, 70, .6);
+}
+.sb[data-s="acc"] {
+  background:
+    radial-gradient(100% 78% at 30% 16%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 52%) content-box,
+    radial-gradient(80% 80% at 50% 50%, #FFF4D6 0%, var(--pad-coeur) 22%, var(--pad-corps) 52%, #EE9E45 82%, var(--pad-bord) 100%) content-box;
+  box-shadow: 0 1.5px 1px -3px rgba(var(--ombre), .4), 0 0 14px 0 rgba(252, 186, 80, .72);
+}
+.sb[data-s="dim"] {
+  background:
+    radial-gradient(95% 75% at 30% 18%, rgba(255, 232, 206, .2), rgba(255, 232, 206, 0) 60%) content-box,
+    radial-gradient(70% 70% at 50% 50%, rgba(250, 170, 70, .55), rgba(250, 170, 70, 0) 100%) content-box,
+    radial-gradient(130% 120% at 50% 40%, var(--pad-repos-hi) 0%, var(--pad-repos) 48%, var(--pad-repos-lo) 86%, var(--pad-repos-bord) 100%) content-box;
+}
+.sb.ph { filter: none; box-shadow: 0 1.5px 1px -3px rgba(var(--ombre), .4), 0 0 16px 1px rgba(255, 206, 110, .9); }
+.sb.last { filter: none; box-shadow: 0 0 0 -1px rgba(255, 90, 40, .9), 0 0 0 1px rgba(255, 90, 40, .85), 0 0 9px rgba(255, 90, 40, .7); }
+.stx { color: #4A3420; text-shadow: 0 .5px 0 rgba(var(--reflet), .5); }
+
+/* ---------- PAS À PAS : cases en silicone translucide, rétroéclairées quand le pas joue ---------- */
+.pc {
+  background:
+    radial-gradient(100% 75% at 30% 14%, rgba(255, 228, 196, .1), rgba(255, 228, 196, 0) 55%),
+    radial-gradient(ellipse at 50% 38%, #33251A 0, #22180F 55%, #140D08 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 228, 196, .12), inset 0 -3px 5px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 177, 61, .16), 0 0 0 .5px rgba(var(--ombre), .5), var(--elev-2);
+}
+.pc.on {
+  background:
+    radial-gradient(100% 75% at 30% 14%, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0) 50%),
+    radial-gradient(ellipse at 50% 46%, #FFE7B4 0, #FAC85A 30%, #EFA043 68%, #C06A22 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 10px rgba(255, 190, 80, .6), 0 0 0 .5px rgba(var(--ombre), .4), var(--elev-2), 0 0 16px 1px rgba(250, 180, 70, .45);
+}
+.pc.acc.on { background:
+    radial-gradient(100% 75% at 30% 14%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 50%),
+    radial-gradient(ellipse at 50% 46%, #FFF5DA 0, #FDE5AB 22%, #FAC85A 50%, #E2913F 80%, #C06A22 100%); }
+.pc.last { box-shadow: inset 0 0 0 2px #FF6A40, 0 0 0 .5px rgba(var(--ombre), .4), var(--elev-2), 0 0 10px rgba(255, 90, 40, .55); }
+
+/* mode léger : pas de fondu sur les pads */
+body.leger .pad > img.pw, body.leger .pad > img.pr { transition: none; }
+
+/* ---------- performances (iPad 8) : ce qui s'allume pendant la lecture vit sur sa propre couche,
+ * pour que la carte graphique change seulement son opacité sans redessiner la façade texturée dessous ---------- */
+.pad > img.pw, .pad > img.pr { will-change: opacity; }
+.sb { will-change: transform; }

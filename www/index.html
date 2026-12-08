@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="midi-ios.js"></script>
+<title>TAMBOUR·5</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#16110C">
+<link rel="icon" href="data:,">
+<!-- polices en local : l'app marche sans Internet -->
+<link rel="stylesheet" href="fonts/polices.css">
+<link rel="stylesheet" href="interface/style.css">
+<!-- charte matières : jetons puis une feuille par matière (rien que de l'apparence) -->
+<link rel="stylesheet" href="interface/matieres/jetons.css">
+<link rel="stylesheet" href="interface/matieres/plastique.css">
+<link rel="stylesheet" href="interface/matieres/bois.css">
+<link rel="stylesheet" href="interface/matieres/caoutchouc.css">
+<link rel="stylesheet" href="interface/matieres/verre.css">
+<link rel="stylesheet" href="interface/matieres/metal.css">
+<!-- rendus 3D photoréalistes (lancer de rayons) : en dernier, ils remplacent les dégradés -->
+<link rel="stylesheet" href="interface/matieres/photo.css">
+<link rel="stylesheet" href="interface/matieres/skins.css">
+<!-- nouvelle interface : composants du kit (couleurs : variables --tb-* de jetons.css) -->
+<link rel="stylesheet" href="interface/composants/kit.css">
+</head>
+<body>
+<div id="app">
+<div class="vignette" aria-hidden="true"></div>
+<div id="learn" role="status"><span></span><small>TOUCHER ICI POUR ANNULER</small></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="start"><div class="card tx-paper"><div class="st1">TAMBOUR·5</div><div class="st0">BOÎTE À RYTHMES · 8 PISTES · MIDI</div><div class="st2">TOUCHER POUR DÉMARRER</div>
+<div class="st3">Le son démarre au premier toucher (règle des navigateurs).<br>Le MIDI marche dans Chrome, Edge, Opera et dans l’app iPad ; tout reste jouable au doigt.</div></div></div>
+</div>
+<!-- moteur (sans interface) -->
+<script src="moteur/batterie.js"></script>
+<script src="moteur/synthe-worklet.js"></script>
+<script src="moteur/aleatoire.js"></script>
+<!-- modules sonores : chacun se déclare (TB_MODULE) ; le moteur et l'interface les trouvent tout seuls -->
+<script src="moteur/modules.js"></script>
+<script src="moteur/modules/module-303.js"></script>
+<script src="moteur/modules/module-bassline.js"></script>
+<script src="moteur/modules/module-tts.js"></script>
+<script src="moteur/modules/module-echantillons.js"></script>
+<!-- grille DJ, quantisation et détection de tempo : calculs purs, chargés AVANT le moteur (TB_SYNC) -->
+<script src="moteur/dj-sync.js"></script>
+<script src="moteur/moteur.js"></script>
+<script src="moteur/fredonne-midi.js"></script>
+<!-- interface -->
+<script src="interface/params.js"></script>
+<script src="interface/controle.js"></script>
+<script src="interface/automation.js"></script>
+<script src="interface/modes.js"></script>
+<script src="interface/pages.js"></script>
+<script src="interface/midi.js"></script>
+<script src="interface/entrees.js"></script>
+<script src="interface/modules.js"></script>
+<script src="interface/skins/packs.js"></script>
+<script src="interface/ui-base.js"></script>
+<!-- nouvelle interface : composants du kit (après ui-base.js, avant les écrans) -->
+<script src="interface/composants/kit.js"></script>
+<script src="interface/composants/bandeau-piste.js"></script>
+<script src="interface/composants/tiers-onde.js"></script>
+<script src="interface/composants/matrice.js"></script>
+<script src="interface/composants/rangee-boutons.js"></script>
+<script src="interface/composants/potard.js"></script>
+<script src="interface/composants/fader.js"></script>
+<script src="interface/composants/clavier.js"></script>
+<script src="interface/composants/jeu-grille.js"></script>
+<script src="interface/ui-memoire.js"></script>
+<script src="interface/ui-sons.js"></script>
+<script src="interface/ui-pistes.js"></script>
+<script src="interface/ui-quatre.js"></script>
+<script src="interface/ui-crt.js"></script>
+<script src="interface/ui-seq.js"></script>
+<script src="interface/ui-clavier.js"></script>
+<script src="interface/ui-effets.js"></script>
+<script src="interface/ui-pas.js"></script>
+<script src="interface/ui-reglages.js"></script>
+<script src="interface/ui-dj.js"></script>
+<script src="interface/ui-pads.js"></script>
+<script src="interface/ui-fredonne.js"></script>
+<script src="interface/ui-parole.js"></script>
+<script src="interface/ui-sampler.js"></script>
+<script src="interface/ui-roles.js"></script>
+<script src="interface/ui-controleurs.js"></script>
+<script src="interface/ui-skins.js"></script>
+<script src="interface/ui-perso.js"></script>
+<script src="interface/ui-reseau.js"></script>
+<script src="interface/ui-link.js"></script>
+<script src="interface/ui-dev.js"></script>
+<script src="interface/ui-manettes.js"></script>
+<script src="interface/ui-dossier.js"></script>
+<script>UI.boot();</script>
+</body>
+</html>

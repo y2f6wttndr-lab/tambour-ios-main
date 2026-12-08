@@ -1,0 +1,12 @@
+{
+  "name": "tambour-natif",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Module natif de TAMBOUR pour iPad : Ableton Link (LinkKit) et MIDI réseau (session CoreMIDI).",
+  "main": "index.js",
+  "license": "GPL-3.0",
+  "capacitor": {
+    "ios": { "src": "ios" }
+  },
+  "peerDependencies": { "@capacitor/core": "^8.0.0" }
+}

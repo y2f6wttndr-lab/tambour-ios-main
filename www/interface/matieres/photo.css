@@ -1,0 +1,157 @@
+/* TAMBOUR·5 — charte matières · RENDUS PHOTORÉALISTES
+ * Les pièces sont modélisées en 3D et rendues par lancer de rayons (Blender Cycles) : vraies matières, vrais reflets d'un studio
+ * (HDRI Poly Haven, CC0), vraies ombres portées. Les images (interface/img/3d) remplacent les dégradés CSS des feuilles précédentes ;
+ * ce fichier est chargé en dernier. Lumière principale en haut à gauche, comme le reste de la façade.
+ * Les couleurs restent celles de la charte (jetons.css). Rien ne bouge en 3D pendant le jeu : seules des images sont posées,
+ * l'iPad n'a presque rien à calculer.
+ * Recette des rendus : outils/rendu3d.py (Blender 5, à lancer avec le Python de Blender).
+ * Licence : GPL-3.0 (voir CREDITS.md). */
+
+/* ---------- touches : silicone translucide « duveteux », étirées en 9 tranches (coins et ombre intacts, quelle que soit la taille) ---------- */
+.key.m-k_edit::before, .key.m-k_mute::before, .key.m-k_solo::before, .key.m-k_rec::before, .key.m-cap_blue::before, .key.m-cap_teal::before,
+.key.tr::before, .key.m-tab_8p_off::before, .key.m-k_small::before, .key.m-k_sel::before, .key.m-key_wide::before {
+  inset: -12px !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
+  border: 24px solid transparent; border-image-slice: 48 fill; border-image-width: 24px; border-image-repeat: stretch;
+}
+.key.m-k_edit::before { border-image-source: url(../img/3d/touche-k_edit.webp); }
+.key.on.m-k_edit::before { border-image-source: url(../img/3d/touche-k_edit-on.webp); }
+.key.m-k_mute::before { border-image-source: url(../img/3d/touche-k_mute.webp); }
+.key.on.m-k_mute::before { border-image-source: url(../img/3d/touche-k_mute-on.webp); }
+.key.m-k_solo::before { border-image-source: url(../img/3d/touche-k_solo.webp); }
+.key.on.m-k_solo::before { border-image-source: url(../img/3d/touche-k_solo-on.webp); }
+.key.m-k_rec::before { border-image-source: url(../img/3d/touche-k_rec.webp); }
+.key.on.m-k_rec::before { border-image-source: url(../img/3d/touche-k_rec-on.webp); }
+.key.m-cap_blue::before { border-image-source: url(../img/3d/touche-cap_blue.webp); }
+.key.m-cap_teal::before { border-image-source: url(../img/3d/touche-cap_teal.webp); }
+.key.tr.m-tr_play::before { border-image-source: url(../img/3d/touche-tr_play.webp); }
+.key.tr.lit.m-tr_play::before { border-image-source: url(../img/3d/touche-tr_play-on.webp); }
+.key.tr.m-tr_loop::before { border-image-source: url(../img/3d/touche-tr_loop.webp); }
+.key.tr.lit.m-tr_loop::before { border-image-source: url(../img/3d/touche-tr_loop-on.webp); }
+.key.tr.m-tr_rec::before { border-image-source: url(../img/3d/touche-tr_rec.webp); }
+.key.tr.lit.m-tr_rec::before { border-image-source: url(../img/3d/touche-tr_rec-on.webp); }
+.key.tr.m-tr_stop::before { border-image-source: url(../img/3d/touche-tr_stop.webp); }
+.key.tr.lit.m-tr_stop::before { border-image-source: url(../img/3d/touche-tr_stop-on.webp); }
+.key.m-tab_8p_off::before, .key.m-k_small::before, .key.m-k_sel::before, .key.m-key_wide::before { border-image-source: url(../img/3d/touche-creme.webp); }
+.key.on.m-tab_8p_off::before, .key.on.m-k_small::before, .key.on.m-k_sel::before, .key.on.m-key_wide::before { border-image-source: url(../img/3d/touche-creme-on.webp); }
+/* touche allumée : la lumière déborde un peu sur la façade (le rendu montre la matière, ce halo montre la lumière émise) */
+.key.on.m-k_edit::after, .key.on.m-k_mute::after, .key.on.m-k_solo::after, .key.on.m-k_rec::after {
+  content: ''; position: absolute; inset: -9px; border-radius: 18px; pointer-events: none; z-index: -1;
+  background: radial-gradient(closest-side, rgba(var(--l-halo), .42), rgba(var(--l-halo), .12) 70%, rgba(var(--l-halo), 0));
+}
+/* appui : la touche s'enfonce d'un pixel (l'ombre rendue suit, elle se tasse) */
+.key.down::before { transform: translateY(1px) scale(.985); }
+
+/* ---------- potards : laiton tourné rendu en 3D ; seul l'index (CSS) tourne, la lumière reste fixe ---------- */
+.k62 > img {
+  padding: 0 !important; border-radius: 0 !important; box-shadow: none !important; object-position: -9999px 0 !important;
+  background: url(../img/3d/potard.webp) center / 100% 100% no-repeat !important;
+}
+
+/* ---------- faders : platine en métal peint noir mat à grain, fente traversante rétroéclairée (couleur de la piste),
+   chapeau en aluminium brossé ; la lumière de la fente suit le niveau de la piste ---------- */
+.fzone { width: 122px; height: 186px; box-shadow: none !important; background: none !important; border-radius: 0 !important; }
+.fzone > img.fplate { position: absolute; left: 0; top: 0; width: 122px; height: 186px; max-width: none; padding: 0; pointer-events: none;
+  object-position: 0 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; }
+.fled { position: absolute; left: 56px; top: 13px; width: 10px; height: 160px; border-radius: 5px; pointer-events: none;
+  background: linear-gradient(90deg, #070605 0, var(--led) 32%, rgba(255, 250, 240, .9) 50%, var(--led) 68%, #070605 100%), #070605;
+  opacity: calc(.4 + .6 * var(--ledk, .3)); }
+.fspill { position: absolute; left: 39px; top: 8px; width: 44px; height: 170px; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, var(--led), rgba(0, 0, 0, 0)); opacity: calc(.08 + .22 * var(--ledk, .3)); }
+.strip.sel .fspill { opacity: calc(.14 + .26 * var(--ledk, .3)); }
+.fghost { left: 31px; width: 60px; }
+.fcap { position: absolute; left: 21px; width: 80px; height: 60px; max-width: none; padding: 0 !important; pointer-events: none;
+  object-position: 0 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; }
+.scr.pistes.pg-morph .fzone { box-shadow: none !important; }
+.scr.pistes.pg-morph .fled { background: linear-gradient(90deg, #070605 0, #C47A9E 32%, #FFE8F4 50%, #C47A9E 68%, #070605 100%), #070605; }
+
+/* ---------- grand écran : tube cathodique sous une vitre épaisse et bombée (rendu 3D : lunette, reflets, ombre de la lunette),
+   lignes de balayage et vignettage du tube ; les couleurs de la dalle ne changent pas ---------- */
+.ed-glass { left: -14px !important; top: -14px !important; width: 1136px !important; height: 310px !important; max-width: none;
+  object-position: 0 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; z-index: 2; }
+.ed-inner { border-radius: 22px; }
+.ed-inner::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 20; border-radius: inherit;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .24) 0 1px, rgba(0, 0, 0, 0) 1px 3px),                       /* lignes de balayage */
+    radial-gradient(ellipse 78% 88% at 50% 47%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, .3) 88%, rgba(0, 0, 0, .5) 100%),   /* le tube s'assombrit vers les coins */
+    radial-gradient(ellipse 60% 55% at 50% 45%, rgba(255, 180, 90, .045), rgba(255, 180, 90, 0) 70%);          /* lueur du luminophore */
+}
+.scr.pistes.pg-edit .ed-glass { box-shadow: none !important; }
+.scr.pistes.pg-edit .ed-inner { box-shadow: inset 0 3px 8px rgba(0, 0, 0, .8), inset 0 0 28px rgba(255, 170, 60, .2); }
+
+/* ---------- petits écrans des tranches : vitre épaisse (rendu 3D) ---------- */
+.pix::after { background: url(../img/3d/vitre-petit-ecran.webp) center / 100% 100% no-repeat !important; }
+
+/* ---------- écran d'édition : potards plus grands et plus espacés ; valeurs longues coupées proprement ---------- */
+.ed-knobs { width: 400px !important; gap: 16px 14px !important; }
+.ak-v { max-width: 94px; overflow: hidden; text-overflow: ellipsis; }
+.ak-lr { max-width: 94px; }
+
+/* ===================== planche GA-1 (assets SVG) : façade, bois, vis, transport, pads ===================== */
+/* façade : tôle peinte crème rendue dans Blender (peinture satinée, peau d'orange, grain fin, lumière douce venant d'en haut à gauche) */
+#app {
+  background: url(../img/3d/facade-creme.webp) 0 0 / 1180px 820px no-repeat !important;
+  background-color: #E9DFC7 !important;
+}
+/* joues en noyer miel de la planche (#3F2A18 → #8A5C33 → #6B4526 → #33210F) posées sur le veinage d'origine */
+.vignette::before {
+  background-image:
+    linear-gradient(180deg, rgba(255, 220, 180, .14), rgba(255, 220, 180, 0) 24%, rgba(var(--ombre), 0) 70%, rgba(var(--ombre), .26) 100%),
+    linear-gradient(90deg, rgba(var(--ombre), .5) 0, rgba(var(--ombre), .12) 3px, rgba(var(--ombre), 0) 8px,
+      rgba(255, 214, 170, .06) 14px, rgba(255, 214, 170, .22) 18.5px, rgba(255, 226, 190, .4) 19.6px, rgba(255, 214, 170, .08) 20.6px, rgba(var(--ombre), .5) 22px),
+    linear-gradient(90deg, rgba(63, 42, 24, .55), rgba(138, 92, 51, .55) 35%, rgba(107, 69, 38, .55) 60%, rgba(51, 33, 15, .55)),
+    url(../textures/bois-joue.webp) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 640px !important;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat-y !important;
+}
+.vignette::after {
+  background-image:
+    linear-gradient(180deg, rgba(255, 220, 180, .14), rgba(255, 220, 180, 0) 24%, rgba(var(--ombre), 0) 70%, rgba(var(--ombre), .26) 100%),
+    linear-gradient(90deg, rgba(var(--ombre), .42) 0, rgba(255, 214, 170, .2) 1.5px, rgba(255, 226, 190, .48) 2.5px, rgba(255, 214, 170, .16) 4px,
+      rgba(255, 214, 170, .04) 8px, rgba(var(--ombre), 0) 12px, rgba(var(--ombre), .16) 18px, rgba(var(--ombre), .5) 22px),
+    linear-gradient(90deg, rgba(51, 33, 15, .55), rgba(107, 69, 38, .55) 40%, rgba(138, 92, 51, .55) 70%, rgba(63, 42, 24, .55)),
+    url(../textures/bois-joue.webp) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 640px !important;
+  background-position: 0 0, 0 0, 0 0, 0 -211px !important;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat-y !important;
+}
+/* quatre vis Torx aux coins de la façade (rendu 3D), sur le calque d'ambiance qui couvre tout sans bloquer les gestes */
+.vignette {
+  background:
+    url(../img/3d/vis-torx.webp) 21px -1px / 16px 16px no-repeat,
+    url(../img/3d/vis-torx.webp) calc(100% - 21px) -1px / 16px 16px no-repeat,
+    url(../img/3d/vis-torx.webp) 21px calc(100% + 1px) / 16px 16px no-repeat,
+    url(../img/3d/vis-torx.webp) calc(100% - 21px) calc(100% + 1px) / 16px 16px no-repeat,
+    radial-gradient(ellipse 120% 95% at 30% 20%, rgba(var(--ombre), 0) 58%, rgba(var(--ombre), .13) 100%),
+    linear-gradient(180deg, rgba(255, 236, 205, .05), rgba(255, 236, 205, 0) 40%) !important;
+}
+/* transport aux couleurs de la planche (le halo de lumière suit) */
+.key.m-tr_play { --l-halo: 245, 166, 35; } .key.m-tr_stop { --l-halo: 58, 143, 212; }
+.key.m-tr_rec { --l-halo: 232, 68, 46; } .key.m-tr_loop { --l-halo: 78, 201, 118; }
+.key.tr span.ico { color: var(--touche-ico, #14100A) !important; text-shadow: 0 .5px 0 var(--touche-ombre, rgba(255, 255, 255, .35)) !important; }   /* un skin généré sombre éclaircit le texte de ses touches */
+
+/* pas du séquenceur : pads de caoutchouc (planche « RUBBER PERFORMANCE PADS ») rendus en 3D :
+   éteint gris anthracite, allumé orange, accent rouge, atténué orange brûlé ; la tête de lecture garde son halo */
+.sb { padding: 0 !important; border-radius: 9px; box-shadow: none !important; background: url(../img/3d/pad-off.webp) center / 100% 100% no-repeat !important; }
+.sb[data-s="on"] { background-image: url(../img/3d/pad-on.webp) !important; box-shadow: 0 0 10px -2px rgba(245, 166, 35, .55) !important; }
+.sb[data-s="acc"] { background-image: url(../img/3d/pad-acc.webp) !important; box-shadow: 0 0 12px -2px rgba(232, 68, 46, .6) !important; }
+.sb[data-s="dim"] { background-image: url(../img/3d/pad-dim.webp) !important; }
+.sb.ph { box-shadow: 0 0 16px 1px rgba(255, 206, 110, .9) !important; }
+.sb.last { box-shadow: 0 0 0 1px rgba(255, 90, 40, .85), 0 0 9px rgba(255, 90, 40, .7) !important; }
+
+/* séquenceur : plus de papier blanc perforé — les pads sont posés directement sur la peinture crème,
+   dans une cuvette moulée à peine marquée (ombre en haut, lèvre claire en bas) */
+.paper {
+  background: none !important; border-radius: 10px !important;
+  box-shadow: inset 0 1px 1px rgba(var(--ombre), .26), inset 0 4px 10px rgba(var(--ombre), .12), 0 1px 0 rgba(var(--reflet), .6) !important;
+}
+
+/* [TEST] SANS SURCOUCHE (RÉGLAGES › DÉVELOPPEUR › SURCOUCHES UI) : les rendus 3D posés AU-DESSUS de l'interface sont
+   masqués pour mesurer leur coût de composition (vitre et lunette du tube, vignette et façade photo, reflets, scanlines).
+   Les commandes et leurs dessins restent ; c'est un mode de diagnostic, pas un skin. */
+html.sans-deco .ed-glass, html.sans-deco .ed-bezel, html.sans-deco .ed-verre,
+html.sans-deco .vignette, html.sans-deco .rglass,
+html.sans-deco .fplate, html.sans-deco .fcap, html.sans-deco .fspill,
+html.sans-deco .ed-roll { display: none !important; }
+html.sans-deco #app { background-image: none !important; }
+html.sans-deco .ed-inner::after { display: none !important; }

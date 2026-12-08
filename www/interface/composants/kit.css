@@ -1,0 +1,135 @@
+/* TAMBOUR·5 — nouvelle interface : styles des composants du kit (maquettes validées du sampler, index2.html du kit v1).
+ * Couleurs : uniquement les variables --tb-* de matieres/jetons.css. Pas de filtre, pas de mode de fusion, pas d'animation
+ * hors des voyants (le mode ÉCO les coupe). Licence : GPL-3.0 (voir CREDITS.md). */
+
+/* ---------- dalle d'écran ---------- */
+.kit-dalle { position: relative; box-sizing: border-box; min-width: 0; min-height: 0; overflow: hidden; border-radius: 10px; padding: 12px 18px;
+  background: var(--tb-screen-bg); color: var(--tb-ink); font: 700 15px/1.25 var(--tb-font); letter-spacing: .06em;
+  box-shadow: inset 0 0 0 1px #1d1d1b, inset 0 0 24px rgba(0,0,0,.8), 0 0 0 3px #121110, 0 1px 0 4px rgba(255,255,255,.5); }
+.kit-dalle button { font: inherit; color: inherit; letter-spacing: inherit; }
+.kit-t { font-size: 18px; font-weight: 900; color: var(--tb-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kit-sec { color: var(--tb-faint); font-size: 13px; margin: 10px 0 6px; flex: none; }
+.kit-t { flex: none; }
+
+/* ---------- puces (choix) et boutons (outils) ---------- */
+.kit-puces { display: flex; flex-wrap: wrap; gap: 6px; }
+.kit-puce { min-height: 32px; min-width: 32px; padding: 4px 10px; background: transparent; border: 1px dotted var(--tb-dot); color: var(--tb-dim); cursor: pointer; touch-action: none; }
+.kit-puce.on { background: var(--tb-magenta); color: var(--tb-screen-bg); border-color: var(--tb-magenta); }
+.kit-puce.down { border-style: solid; color: var(--tb-ink); }
+.kit-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.kit-btn { min-height: 34px; padding: 6px 10px; background: transparent; border: 1px solid var(--tb-line); color: var(--tb-ink); font-size: 14px; cursor: pointer; touch-action: none; white-space: nowrap; }
+.kit-btn.on { background: var(--tb-vert); color: var(--tb-screen-bg); border-color: var(--tb-vert); }
+.kit-btn.down { background: #1c1c1a; }
+
+/* ---------- ligne de réglage : libellé · barre · valeur ---------- */
+.kit-ligne { display: flex; align-items: center; gap: 12px; height: 40px; flex: none; border-bottom: 1px dotted var(--tb-line); }
+.kit-k { width: 120px; flex: none; color: var(--tb-dim); white-space: nowrap; }
+.kit-bar { flex: 1; height: 26px; position: relative; cursor: ew-resize; touch-action: none; }
+.kit-bar::before { content: ''; position: absolute; left: 0; right: 0; top: 9px; height: 8px; border-radius: 4px; background: #1c1c1a; }
+.kit-bar i { position: absolute; left: 0; top: 9px; height: 8px; border-radius: 4px; background: var(--tb-magenta); }
+.kit-bar.touch::before { box-shadow: 0 0 0 1px var(--tb-magenta); }
+.kit-v { width: 118px; flex: none; text-align: right; color: var(--tb-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kit-ligne.off { opacity: .35; }
+
+/* ---------- bandeau piste ---------- */
+.kit-bandeau { display: flex; align-items: center; gap: 12px; height: 34px; flex: none; padding: 0 12px; border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, #2b2b29, #161615); color: #c4c4bd; font: 900 14px var(--tb-font); letter-spacing: .08em; white-space: nowrap; overflow: hidden; }
+.kit-bandeau > span { flex: none; }
+.kit-bandeau > .kit-bd-txt:not(.kit-bd-d):not(:last-child) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.kit-bd-piece { padding: 2px 12px; background: rgba(232, 21, 111, .55); color: #2a0614; }
+.kit-bd-mode { padding: 1px 10px; border: 1px dotted var(--tb-dim); }
+.kit-bd-d { margin-left: auto; }
+.kit-bandeau .vide { display: none; }
+.kit-bd-tap { cursor: pointer; touch-action: none; }
+
+/* ---------- tiers onde ---------- */
+.kit-onde { display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+.kit-onde-t { font-size: 16px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kit-onde-t:empty { display: none; }
+.kit-onde-box { flex: 1; min-height: 60px; border: 1px dotted var(--tb-line); background: var(--tb-wave-bg); }
+.kit-onde-cv { display: block; width: 100%; height: 100%; touch-action: none; cursor: col-resize; }
+.kit-onde-r { color: var(--tb-faint); font-size: 12px; white-space: nowrap; overflow: hidden; }
+
+/* ---------- matrice ---------- */
+.kit-mat-box { flex: 1; min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.kit-mat { display: grid; grid-template-columns: repeat(var(--n, 8), 1fr); grid-template-rows: repeat(var(--n, 8), 1fr); gap: 7px; width: 300px; height: 300px; }
+.kit-mat.petite { gap: 10px; }
+.kit-pad { position: relative; min-width: 0; min-height: 0; padding: 0; border-radius: 6px; background: var(--tb-well); border: 1px dotted var(--tb-dot); cursor: pointer; touch-action: none; overflow: hidden; }
+.kit-pad.plein { border: 1px solid transparent; background: radial-gradient(circle, rgba(255,255,255,.2) .8px, transparent 1.2px) 0 0 / 4px 4px, var(--c);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.35), 0 0 16px -3px var(--c); }
+.kit-pad.sel { border: 2px solid #f4f2ec; }
+.kit-pad.plein.sel { box-shadow: inset 0 0 0 1px rgba(0,0,0,.35), 0 0 16px -3px var(--c), 0 0 0 2px #f4f2ec; }
+.kit-pad.joue::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #fff; }
+.kit-pad.down { filter: brightness(1.25); }
+.kit-pad-n { position: absolute; left: 6px; bottom: 4px; right: 6px; font-size: 12px; font-weight: 900; color: rgba(0,0,0,.7); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kit-pad:not(.plein) .kit-pad-n { color: var(--tb-faint); }
+
+/* ---------- rangée de huit boutons poussoirs (sur la façade, sous l'écran) ---------- */
+.kit-rangee { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; flex: none; }
+.kit-pous-c { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.kit-led { width: 10px; height: 10px; border-radius: 50%; background: #2b231d; box-shadow: inset 0 1px 1px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.55); }
+.kit-led.plein { background: var(--c); box-shadow: 0 0 6px var(--c), 0 1px 0 rgba(255,255,255,.55); }
+.kit-led.sel { background: #fff; box-shadow: 0 0 6px #fff; }
+.kit-led.joue { animation: kit-clign .24s steps(2) infinite; }
+@keyframes kit-clign { 50% { opacity: .25; } }
+.eco .kit-led.joue { animation: none; }
+.kit-pous { width: 100%; height: 44px; border-radius: 8px; cursor: pointer; touch-action: none; border: 1px solid var(--pl-bord);
+  background: linear-gradient(180deg, var(--pl-hi), var(--pl) 55%, var(--pl-lo)); color: var(--encre); font: 800 15px var(--lbl); box-shadow: var(--elev-2); }
+.kit-pous.down { background: linear-gradient(180deg, var(--pl-lo), var(--pl)); box-shadow: var(--elev-1); }
+
+/* ---------- potard ---------- */
+.kit-pot { --x: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.kit-pot-k { position: relative; width: 58px; height: 58px; border-radius: 50%; touch-action: none; cursor: ns-resize; }
+.kit-pot-arc { position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from -135deg, var(--tb-magenta) 0 calc(var(--x) * 270deg), #2a2a26 calc(var(--x) * 270deg) 270deg, transparent 270deg); }
+.kit-pot-cap { position: absolute; inset: 7px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #3b3b37, #121211 70%); box-shadow: 0 2px 4px rgba(0,0,0,.6);
+  transform: rotate(calc(-135deg + var(--x) * 270deg)); }
+.kit-pot-cap::after { content: ''; position: absolute; left: 50%; top: 4px; width: 3px; height: 13px; margin-left: -1.5px; border-radius: 2px; background: var(--tb-ink); }
+.kit-pot-k.touch .kit-pot-cap { box-shadow: 0 0 0 2px var(--tb-magenta); }
+.kit-pot-l { font-size: 12px; color: var(--tb-dim); white-space: nowrap; }
+.kit-pot-v { font-size: 12px; color: var(--tb-ink); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.kit-pot.off { opacity: .35; }
+
+/* ---------- fader ---------- */
+.kit-fad { --x: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.kit-fad-rail { position: relative; width: 22px; height: 140px; border-radius: 11px; background: #1c1c1a; touch-action: none; cursor: ns-resize; }
+.kit-fad-fill { position: absolute; left: 7px; right: 7px; bottom: 6px; height: calc(var(--x) * (100% - 12px)); border-radius: 4px; background: var(--tb-magenta); }
+.kit-fad-cap { position: absolute; left: -4px; right: -4px; height: 14px; bottom: calc(var(--x) * (100% - 14px)); border-radius: 3px; background: linear-gradient(#4a4a45, #1f1f1d); box-shadow: 0 2px 3px rgba(0,0,0,.6); }
+.kit-fad-l, .kit-fad-v { font-size: 12px; white-space: nowrap; }
+.kit-fad-l { color: var(--tb-dim); }
+.kit-fad.off { opacity: .35; }
+
+/* ---------- clavier (deux octaves et une note) ---------- */
+.kit-clavier { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.kit-kb-h { display: flex; align-items: center; gap: 8px; flex: none; }
+.kit-kb-t { color: var(--tb-faint); font-size: 13px; margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kit-kb-o { min-width: 92px; text-align: center; font-size: 13px; }
+.kit-kb-h .kit-btn { min-height: 30px; padding: 3px 9px; font-size: 13px; }
+.kit-kb { position: relative; flex: 1; min-height: 60px; touch-action: none; cursor: pointer; }
+.kit-key { position: absolute; top: 0; box-sizing: border-box; }
+.kit-key.w { bottom: 0; width: calc(100% / 15); background: var(--tb-touche); border: 1px solid var(--tb-line); }
+.kit-key.b { height: 62%; width: calc(100% / 15 * .62); background: var(--tb-screen-bg); z-index: 1; border: 1px solid #000; }
+.kit-key.gamme::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 6px; height: 4px; border-radius: 2px; background: var(--tb-magenta); }
+.kit-key.on { background: var(--tb-magenta); }
+.kit-key.b.on { background: #a80f50; }
+.kit-key.on::after { background: var(--tb-ink); }
+.kit-kb-n { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 11px; color: #4a4a44; }
+
+/* ---------- bandeau CLAVIER ÉPINGLÉ (sous l'écran en cours, tous écrans) ---------- */
+.screen { --bande-h: 172px; }
+.kit-bande { position: absolute; left: 0; right: 0; bottom: 0; height: var(--bande-h); display: none; padding: 10px 16px; }
+.screen.avec-bande > .kit-bande { display: flex; flex-direction: column; }
+/* les écrans d'avant n'ont pas été dessinés pour cette hauteur : ils défilent au lieu d'être coupés */
+.screen.avec-bande > .scr { bottom: calc(var(--bande-h) + 8px); overflow-x: hidden; overflow-y: auto; }
+.kit-bande .kit-clavier { flex: 1; }
+
+/* ---------- jeu de la grille : modes (PADS, 16 LEVELS, GAMME, ACCORD, ARPÈGE), FULL LEVEL, réglages du mode ---------- */
+.kit-jeu { display: flex; flex-direction: column; gap: 5px; flex: none; }
+.kit-jeu-l, .kit-jeu-sous { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* ligne des réglages du mode : hauteur fixe, vide ou pas, pour que la grille ne bouge pas en changeant de mode */
+.kit-jeu-sous { flex-wrap: nowrap; height: 28px; overflow: hidden; }
+.kit-jeu-sous.vide { visibility: hidden; }
+.kit-jeu .kit-puces { gap: 4px; }
+.kit-jeu .kit-puce { min-height: 26px; min-width: 0; padding: 2px 7px; font-size: 12px; letter-spacing: .02em; }
+.kit-jeu .kit-btn { min-height: 26px; padding: 2px 9px; font-size: 12px; }
+.kit-jeu .kit-btn.on { background: var(--tb-jaune); border-color: var(--tb-jaune); }

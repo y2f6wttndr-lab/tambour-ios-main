@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FREDONNE MIDI · prototypes</title>
+<style>
+/* Maquette seulement : pas de moteur audio, pas de réseau sauf le lien YouTube. */
+:root{--bg:#f3f5ee;--panel:#fff;--ink:#1a1e1b;--mute:#5d665f;--line:#d8ddd2;--grid:rgba(40,110,80,.12);--grid2:rgba(40,110,80,.3);--acc:#e0442a;--acc2:#1f6f5c;--doubt:#e0442a;--ok:#1f6f5c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:14px 14px 150px}
+h1{font-size:24px;margin:4px 0}
+.sub{color:var(--mute);margin:0 0 12px;font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+button,select,input{font:inherit;min-height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer;font-weight:600}
+button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.card h2{font-size:15px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:2px}
+.small{font-size:12px;color:var(--mute)}
+.roll{position:relative;height:230px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden;background-image:repeating-linear-gradient(to bottom,transparent 0 19px,var(--grid) 19px 20px),repeating-linear-gradient(to right,transparent 0 39px,var(--grid) 39px 40px)}
+.nb{position:absolute;height:16px;border-radius:4px;background:var(--acc2);color:#fff;font-size:11px;padding:1px 5px;cursor:pointer;user-select:none}
+.nb.doubt{background:var(--doubt);outline:2px dashed #fff}
+.nb.hl{box-shadow:0 0 0 2px var(--ink)}
+.kb{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:8px 10px 10px;z-index:5}
+.keys{position:relative;display:flex;height:110px;user-select:none}
+.k{flex:1;border:1px solid #999;border-radius:0 0 5px 5px;background:#fff;color:#333;font-size:10px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;cursor:pointer}
+.k.b{position:absolute;height:64%;width:4.2%;background:#222;color:#fff;border-color:#000;z-index:2;padding-bottom:3px}
+.k.chord{background:#bfe3d6}
+.k.k-doubt{background:var(--doubt);color:#fff}
+.hidden{display:none}
+.tag{display:inline-block;padding:2px 7px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-size:12px;margin:2px}
+.ok{color:var(--ok)} .warn{color:var(--doubt)}
+#dictee-out{min-height:44px;border:1px dashed var(--line);border-radius:9px;padding:8px;background:var(--bg)}
+</style></head><body><main>
+<h1>FREDONNE → MIDI · prototypes</h1>
+<p class="sub">Maquette cliquable. Le son, la capture et le moteur ne sont pas branchés. Bascule le clavier avec le bouton ci-dessous.</p>
+
+<nav id="nav"></nav>
+<div class="row" style="margin-bottom:10px">
+  <button id="kbToggle" class="on">Clavier : affiché</button>
+  <span class="small">Variante A = clavier affiché · Variante B = clavier masqué</span>
+</div>
+
+<!-- 1. BRIEF -->
+<section class="scr" data-s="0">
+  <div class="card"><h2>1 · Brief (prompt)</h2>
+    <label style="width:100%">Phrase libre<input id="prompt" style="width:100%" value="rythme beatbox à 96 BPM, trompette sifflée sur accords de piano en La mineur, nappe chaude en fond"></label>
+    <div class="row" style="margin-top:8px">
+      <label>Racine<select id="root"><option>Do</option><option>Ré</option><option>Mi</option><option>Fa</option><option>Sol</option><option selected>La</option><option>Si</option></select></label>
+      <label>Mode<select><option>mineur</option><option>majeur</option><option>blues</option><option>penta</option></select></label>
+      <label>Tempo<input type="number" value="96" style="width:90px"></label>
+    </div>
+    <p class="small">Champs compris depuis la phrase. Un champ non compris reçoit une valeur par défaut, affichée en clair.</p>
+    <div class="row"><span class="tag">Rythme · beatbox</span><span class="tag">Mélodie · sifflement</span><span class="tag">Harmonie · piano</span><span class="tag">Ambiance · nappe</span></div>
+  </div>
+</section>
+
+<!-- 2. RYTHME -->
+<section class="scr" data-s="1">
+  <div class="card"><h2>2 · Rythme : attaques détectées</h2>
+    <div class="roll" id="roll-rhythm"></div>
+    <p class="small">Chaque barre est une attaque. Touche une barre pour changer sa catégorie (kick, caisse, hi-hat), ou supprime-la.</p>
+    <div class="row"><button>+ Ajouter une attaque</button><button>Supprimer la sélection</button></div>
+  </div>
+</section>
+
+<!-- 3. MÉLODIE -->
+<section class="scr" data-s="2">
+  <div class="card"><h2>3 · Mélodie : notes aimantées</h2>
+    <div class="roll" id="roll-melody"></div>
+    <p class="small">Les notes rouges sont douteuses. Touche une note pour la marquer fausse ; elle sera remplacée par la tonique de la racine (<span id="rootTag">La</span>).</p>
+    <div class="row"><button id="regen">Régénérer la mélodie</button><button>Transposer +1 octave</button></div>
+  </div>
+</section>
+
+<!-- 4. HARMONIE -->
+<section class="scr" data-s="3">
+  <div class="card"><h2>4 · Harmonie : grille d'accords</h2>
+    <div class="row">
+      <button data-chord="Am">Am</button><button data-chord="F">F</button><button data-chord="C">C</button><button data-chord="G">G</button><button data-chord="Dm">Dm</button>
+      <button id="arp">Jouer l'arpège</button>
+    </div>
+    <p class="small">Clique un accord : ses notes s'allument sur le clavier. L'arpège suit le motif choisi (montant).</p>
+  </div>
+</section>
+
+<!-- 5. AMBIANCE -->
+<section class="scr" data-s="4">
+  <div class="card"><h2>5 · Ambiance : courbes de contrôle</h2>
+    <div class="roll" style="height:120px"><div style="position:absolute;left:0;right:0;top:45%;height:2px;background:var(--acc2);opacity:.6"></div><div style="position:absolute;left:0;right:0;top:25%;height:2px;background:var(--acc);opacity:.5"></div></div>
+    <p class="small">Pas de notes : deux courbes lentes, énergie (vert) et brillance (corail), à associer au filtre de la nappe.</p>
+  </div>
+</section>
+
+<!-- 6. TEXTE-PAROLE / DICTÉE -->
+<section class="scr" data-s="5">
+  <div class="card"><h2>6 · Texte-parole : dictée magique</h2>
+    <div class="row">
+      <button id="listen" class="main">Dicter (micro)</button>
+      <input id="typed" placeholder="ou tape ici" style="flex:1;min-width:180px">
+      <button id="say">Répéter (voix robot)</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label>Voix<select id="voice">
+        <option>Parole</option><option>Robot</option><option>Fantôme</option><option>Alerte</option>
+        <option>Chuchoté</option><option>Radio</option><option>Voix perso</option>
+      </select></label>
+      <label>Voix perso : voix <input type="range" min="0" max="1" step="0.01" value="0.8" style="min-height:24px"></label>
+      <label>Souffle <input type="range" min="0" max="1" step="0.01" value="0.15" style="min-height:24px"></label>
+    </div>
+    <p class="small">Les voix sont des réglages du module TTS (voix, souffle, résonance, débit). Le choix « Voix perso » enregistre tes réglages dans la piste.</p>
+    <div id="dictee-out" style="margin-top:8px"><span class="small">Le texte dicté ou tapé apparaît ici.</span></div>
+    <div class="row" style="margin-top:8px">
+      <button id="yt">Chercher sur YouTube</button>
+      <button id="toPreset">Enregistrer comme preset</button>
+    </div>
+    <p class="small">Le texte sert de phrase au module TTS de la piste. « Répéter » fait prononcer le texte par la voix de synthèse. Le micro n'est pas garanti dans l'app iPad : à tester.</p>
+  </div>
+  <div class="card"><h2>Clavier AZERTY (texte)</h2>
+    <div class="small">Saisie de texte seulement. Ce clavier ne joue aucune note et n'enregistre rien.</div>
+    <div class="row" style="margin-top:6px;font-family:ui-monospace,monospace;font-size:13px">
+      <span class="tag">A Z E R T Y U I O P</span><span class="tag">Q S D F G H J K L M</span><span class="tag">W X C V B N</span>
+    </div>
+  </div>
+</section>
+
+<!-- 7. RÉCAP -->
+<section class="scr" data-s="6">
+  <div class="card"><h2>7 · Récapitulatif avant export</h2>
+    <div class="row"><span class="tag">Racine : <b id="rRoot">La</b></span><span class="tag">Mode : mineur</span><span class="tag">96 BPM</span></div>
+    <div style="margin-top:8px">
+      <label>Piste 1<select><option>Batterie acoustique</option><option>Synthé 303</option></select></label>
+      <label>Piste 2<select><option>Trompette (synthé)</option><option>Bassline</option></select></label>
+      <label>Piste 3<select><option>Piano</option><option>Nappe</option></select></label>
+      <label>Piste 4<select><option>Nappe chaude</option><option>TTS</option></select></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label style="flex:1">Nom du fichier<input value="beatbox-trompette-La-mineur-96.mid" style="width:100%"></label>
+      <button class="main">Exporter le .mid</button>
+      <button id="composition">Mode composition : couper les autres pistes</button>
+    </div>
+    <p class="small">Le mode composition coupe les autres pistes de TAMBOUR pendant la session, puis les restaure à la sortie.</p>
+  </div>
+</section>
+</main>
+
+<div class="kb" id="kb"><div class="keys" id="keys"></div></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const steps=['Brief','Rythme','Mélodie','Harmonie','Ambiance','Dictée','Export'];
+const nav=$('nav');
+steps.forEach((s,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' '+s;b.dataset.i=i;b.onclick=()=>show(i);nav.appendChild(b);});
+function show(i){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('hidden',+e.dataset.s!==i));[...nav.children].forEach((b,j)=>b.classList.toggle('on',j===i));}
+
+/* clavier : C3 à B4 (MIDI 48–71) */
+const NAMES=['Do','Do#','Ré','Ré#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+const keys=$('keys');const keyEls={};
+for(let m=48;m<=71;m++){const pc=m%12;const black=[1,3,6,8,10].includes(pc);
+  const d=document.createElement('div');d.className='k'+(black?' b':'');d.dataset.m=m;d.textContent=black?'':NAMES[pc];
+  keyEls[m]=d;keys.appendChild(d);}
+/* position des touches noires : après la touche blanche précédente */
+let w=0;[...keys.children].forEach(k=>{if(!k.classList.contains('b'))w++;});
+[...keys.children].forEach((k,idx)=>{ if(k.classList.contains('b')){ const prevWhite=keys.children[idx-1]; k.style.flex='none'; k.style.left=`calc(${(prevWhiteIndex(idx)+1)*100/w}% - 2.1%)`; }});
+function prevWhiteIndex(idx){let n=0;for(let i=0;i<idx;i++)if(!keys.children[i].classList.contains('b'))n++;return n-1;}
+
+/* accords */
+const CH={Am:[57,60,64],F:[53,57,60],C:[48,52,55],G:[55,59,62],Dm:[50,53,57]};
+function clearChord(){Object.values(keyEls).forEach(k=>k.classList.remove('chord'));}
+document.querySelectorAll('[data-chord]').forEach(b=>b.onclick=()=>{clearChord();(CH[b.dataset.chord]||[]).forEach(m=>keyEls[m]&&keyEls[m].classList.add('chord'));});
+$('arp').onclick=()=>{let t=0;(CH.Am).forEach(m=>{setTimeout(()=>{clearChord();keyEls[m].classList.add('chord');},t);t+=300;});};
+
+/* rouleaux */
+function roll(id,notes){const el=$(id);notes.forEach(n=>{const d=document.createElement('div');d.className='nb'+(n.doubt?' doubt':'');d.textContent=n.label||'';d.style.left=n.x+'px';d.style.top=n.y+'px';d.style.width=n.w+'px';
+  d.onclick=()=>{d.classList.toggle('doubt');};el.appendChild(d);});}
+roll('roll-rhythm',[{x:10,y:20,w:40,label:'K',label2:1},{x:60,y:80,w:40,label:'S'},{x:110,y:20,w:30,label:'H'},{x:150,y:80,w:30,label:'H'},{x:190,y:20,w:40,label:'K'},{x:240,y:80,w:40,label:'S'}]);
+roll('roll-melody',[{x:10,y:60,w:70,label:'La'},{x:90,y:40,w:70,label:'Do'},{x:170,y:100,w:70,label:'Mi',doubt:true},{x:250,y:40,w:70,label:'Fa#'},{x:330,y:60,w:90,label:'Sol',doubt:true}]);
+$('regen').onclick=()=>{document.querySelectorAll('#roll-melody .nb.doubt').forEach(n=>{n.classList.remove('doubt');n.textContent='La';});};
+
+/* racine : rappel à l'étape mélodie et récapitulatif */
+function syncRoot(){const r=$('root').value;$('rootTag').textContent=r;$('rRoot').textContent=r;}
+$('root').onchange=syncRoot;
+
+/* dictée : reconnaissance si disponible, saisie sinon ; voix de synthèse pour « répéter » */
+$('listen').onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R){$('dictee-out').textContent='Reconnaissance vocale non disponible ici : tape le texte à la place.';return;}
+  const r=new R();r.lang='fr-FR';r.onresult=e=>{$('dictee-out').textContent=e.results[0][0].transcript;};r.start();};
+$('typed').oninput=()=>{$('dictee-out').textContent=$('typed').value||'…';};
+$('say').onclick=()=>{const t=$('dictee-out').textContent;if(!window.speechSynthesis||!t)return;const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';speechSynthesis.speak(u);};
+$('toPreset').onclick=()=>{const v=$('voice').value;$('dictee-out').insertAdjacentHTML('beforeend',' <span class="tag">preset « '+v+' » enregistré (maquette)</span>');};
+$('yt').onclick=()=>{const q=encodeURIComponent($('dictee-out').textContent.trim()||'sample');window.open('https://www.youtube.com/results?search_query='+q,'_blank');};
+
+/* mode composition : maquette seulement */
+let comp=false;$('composition').onclick=()=>{comp=!comp;$('composition').classList.toggle('on',comp);};
+
+/* variante clavier */
+let kbOn=true;$('kbToggle').onclick=()=>{kbOn=!kbOn;$('kb').classList.toggle('hidden',!kbOn);$('kbToggle').textContent='Clavier : '+(kbOn?'affiché':'masqué');$('kbToggle').classList.toggle('on',kbOn);};
+
+syncRoot();show(0);
+})();
+</script>
+</body></html>

@@ -1,0 +1,146 @@
+/* TAMBOUR·5 — charte matières · PLASTIQUE (façade ABS crème, sérigraphie, rainures, touches crème moulées, plaques papier)
+ * Rien ne bouge : aucune taille, marge, bordure ni position n'est modifiée ; seulement fonds, ombres, couleurs.
+ * Licence : GPL-3.0 (voir CREDITS.md). */
+
+/* ---------- 1. façade principale : ABS blanc cassé mat, grain très fin, dégradé dans le sens de la lumière ---------- */
+#app {
+  background:
+    url(../textures/facade-grain-fin.webp) 0 0 / 256px 256px,
+    url(../textures/facade-grain-large.webp) 37px 91px / 900px 900px,
+    radial-gradient(ellipse 80% 70% at 18% 8%, rgba(var(--reflet), .38), rgba(var(--reflet), 0) 70%),
+    linear-gradient(158deg, var(--facade-1) 0%, #DCD6CC 38%, #D0CBC1 72%, var(--facade-2) 100%);
+  background-color: var(--facade-1);
+}
+/* occlusion douce sur le pourtour et lumière ambiante chaude (le calque est au-dessus de tout, sans toucher aux gestes) */
+.vignette { background:
+  radial-gradient(ellipse 120% 95% at 30% 20%, rgba(var(--ombre), 0) 58%, rgba(var(--ombre), .13) 100%),
+  linear-gradient(180deg, rgba(255, 236, 205, .05), rgba(255, 236, 205, 0) 40%); }
+
+/* ---------- sérigraphie : encre brun-noir, très légère variation de densité ---------- */
+.sec-t, .kl, .mkl, .smc-grp .lbl, .smc-mark span, .pas-enct, .fx-help, .fxb-val, .pr-l b, .ruler-row .sec-t {
+  color: var(--encre); text-shadow: 0 .5px .6px rgba(var(--ombre), .22); }
+.kv, .mkv, .pr-l span { color: #4B423A; text-shadow: 0 .5px .5px rgba(var(--ombre), .16); }
+.rinfo { color: #3A322B; }
+.ruler span { color: #5A4630; text-shadow: 0 .5px 0 rgba(var(--reflet), .45); }
+/* filet horizontal : même encre, pas de relief */
+.rule { background: var(--encre); opacity: .82; box-shadow: 0 .5px .6px rgba(var(--ombre), .2); }
+.smc-mark .dots { border-left-color: var(--encre); } .smc-mark .arrow { border-top-color: var(--encre); }
+
+/* ---------- 10. rainures moulées : trait sombre (paroi à l'ombre) collé à un trait clair (paroi qui reçoit la lumière) ---------- */
+.strip { border-left-color: rgba(var(--ombre), .55); box-shadow: inset 1px 0 0 rgba(var(--reflet), .72); }
+.strip:first-child { box-shadow: none; }
+.vsep { background: rgba(var(--ombre), .5); box-shadow: 1px 0 0 rgba(var(--reflet), .7); }
+
+/* ---------- touches : structure commune (la matière est dessinée en CSS sur ::before, l'ancienne image est masquée) ---------- */
+.key > img { visibility: hidden; }
+.key::before { content: ''; position: absolute; inset: 0; border-radius: 8px; pointer-events: none; transition: transform .05s, box-shadow .05s; }
+.key span { z-index: 1; }
+.key.down::before { transform: translateY(1px); }
+.key.down img { transform: none; filter: none; }
+
+/* ---------- 3. touches crème en plastique moulé, légèrement bombées (onglets des pages, petites touches, touches larges) ---------- */
+.key.m-tab_8p_off::before, .key.m-k_small::before, .key.m-k_sel::before, .key.m-key_wide::before {
+  background:
+    radial-gradient(110% 80% at 30% 12%, rgba(var(--reflet), .55), rgba(var(--reflet), 0) 60%),
+    linear-gradient(180deg, var(--pl-hi) 0%, var(--pl) 46%, var(--pl-lo) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .9),                 /* liseré clair en haut */
+    inset 0 -1.5px 1.5px rgba(var(--ombre), .16),          /* bas du bombé */
+    inset 0 0 0 .5px rgba(var(--ombre), .14),
+    0 0 0 .5px rgba(var(--ombre), .3),                     /* arête */
+    var(--elev-2),
+    0 0 0 2px rgba(var(--ombre), .07), 0 1px 0 2px rgba(var(--reflet), .55);   /* logement légèrement creusé dans la façade */
+}
+.key.m-k_small::before { border-radius: 7px; }
+.key.m-key_wide::before { border-radius: 9px; }
+/* appui : la touche s'enfonce, l'ombre passe au niveau 1 */
+.key.m-tab_8p_off.down::before, .key.m-k_small.down::before, .key.m-k_sel.down::before, .key.m-key_wide.down::before {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 1px 3px rgba(var(--ombre), .14), 0 0 0 .5px rgba(var(--ombre), .32), var(--elev-1),
+    0 0 0 2px rgba(var(--ombre), .08), 0 1px 0 2px rgba(var(--reflet), .5); }
+/* allumée : le plastique devient translucide, rétroéclairé en jaune ; halo très léger sur la façade */
+.key.on.m-tab_8p_off::before, .key.on.m-k_small::before, .key.on.m-k_sel::before, .key.on.m-key_wide::before {
+  background:
+    radial-gradient(100% 70% at 32% 14%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 55%),
+    radial-gradient(90% 95% at 50% 50%, var(--pl-on-coeur) 0%, var(--pl-on) 42%, #F7D488 78%, #EDC06C 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .75),
+    inset 0 0 6px rgba(250, 200, 90, .55),                 /* lueur interne */
+    inset 0 -1.5px 1.5px rgba(150, 95, 30, .18),
+    0 0 0 .5px rgba(150, 95, 30, .42),
+    var(--elev-2),
+    0 0 12px 1px rgba(250, 200, 90, .34),                   /* lumière émise sur la façade */
+    0 0 0 2px rgba(var(--ombre), .06);
+}
+.key.on span { color: #3A2208; text-shadow: 0 .5px 0 rgba(255, 246, 220, .6); }
+.navg, .pgk .navg { color: #4A3B2D; }
+.pgk.on .navg { color: #8A3A08; }
+/* métronome : le tic éclaire la touche de l'intérieur */
+.metk.tick::after { inset: 3px; border-radius: 6px; box-shadow: 0 0 9px 2px rgba(250, 190, 80, .75), inset 0 0 6px rgba(255, 200, 100, .6); }
+
+/* ---------- touches papier des bulles, cases mémoire, étiquettes de colonne ---------- */
+.pbtn, .pop .sbtn, .pk-s, .pk-i, .aul, .macsel {
+  background: linear-gradient(180deg, #FBF7EE, #F0E8D8 60%, #E6DCC8); border-color: rgba(var(--ombre), .38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 1px rgba(var(--ombre), .1), var(--elev-1); }
+.pbtn.down { transform: translateY(1px); background: linear-gradient(180deg, #EFE6D4, #E6DBC5); box-shadow: inset 0 1px 2px rgba(var(--ombre), .2), 0 .5px .5px rgba(var(--ombre), .3); }
+.pbtn.on, .pop .sbtn.on, .pk-s.on, .aul.on, .pk-g .pbtn.on {
+  background: radial-gradient(100% 90% at 50% 45%, #FFF0C8, #FBD486 55%, #F2B95C); border-color: rgba(150, 95, 30, .6); color: #2E1C08;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 6px rgba(250, 180, 60, .5), var(--elev-1), 0 0 8px rgba(250, 190, 80, .35); }
+.slot { background: linear-gradient(180deg, #F2ECDF, #DCD3C1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 1px rgba(var(--ombre), .12), var(--elev-2); }
+.slot.full { background: linear-gradient(180deg, #F6E3B9, #E3C186); }
+.slot.cur { background: radial-gradient(100% 90% at 50% 45%, #FFE6A8, #FFC35E 60%, #F0A440); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 8px rgba(255, 190, 80, .6), var(--elev-2), 0 0 12px rgba(255, 170, 60, .5); }
+.slot.pend { background: radial-gradient(100% 90% at 50% 45%, #FFF0C8, #FFD27E 70%); }
+.slot:active { box-shadow: inset 0 1px 3px rgba(var(--ombre), .2), var(--elev-1); }
+/* étiquettes posées sur la façade (EFFETS, PAS À PAS) : plaquettes crème en relief léger */
+.fxb-name, .pr-l {
+  background: linear-gradient(180deg, #F2ECE0, #E3DBCC); color: var(--encre);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 1px rgba(var(--ombre), .1), 0 0 0 .5px rgba(var(--ombre), .26), var(--elev-1); }
+.fxb.on .fxb-name { background: radial-gradient(100% 90% at 50% 45%, #FFF0C8, #FBD486 60%, #F2BA5E);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 6px rgba(250, 180, 60, .45), 0 0 0 .5px rgba(150, 95, 30, .45), var(--elev-1), 0 0 10px rgba(250, 190, 80, .35); }
+.fxb-led, .smc-led { background: #4A3D31; box-shadow: inset 0 1px 1.5px rgba(var(--ombre), .8), 0 .5px 0 rgba(var(--reflet), .75); }
+
+/* ---------- 5. plaque titre TAMBOUR·5 : sérigraphie sur papier millimétré sous un léger vernis ---------- */
+.tx-paper, .ver.tx-paper {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 38%),                       /* vernis */
+    repeating-linear-gradient(0deg, rgba(176, 120, 84, .26) 0 .6px, transparent .6px 10px),               /* grille fine */
+    repeating-linear-gradient(90deg, rgba(176, 120, 84, .26) 0 .6px, transparent .6px 10px),
+    repeating-linear-gradient(0deg, rgba(176, 120, 84, .12) 0 .5px, transparent .5px 2px),
+    repeating-linear-gradient(90deg, rgba(176, 120, 84, .12) 0 .5px, transparent .5px 2px),
+    linear-gradient(180deg, #F2EADA, #E8DEC9);
+}
+.ver.tx-paper { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 -1px 0 rgba(var(--ombre), .22), 0 0 0 .5px rgba(var(--ombre), .3), var(--elev-1); }
+.ver b, #start .st1 { color: #1E1813; text-shadow: 0 1px .6px rgba(var(--ombre), .22); }
+#start .card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 -1px 0 rgba(var(--ombre), .2), 0 0 0 .5px rgba(var(--ombre), .35), 0 16px 40px rgba(var(--ombre), .55); }
+#start .st2 { background: radial-gradient(100% 90% at 50% 45%, #FFF0C8, #FBD486 55%, #F2B95C); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), var(--elev-2), 0 0 14px rgba(250, 190, 80, .55); }
+
+/* ---------- bulles en papier : ombres teintées du bois ---------- */
+.pop { box-shadow: 0 1px 1px rgba(var(--ombre), .35), 2px 12px 30px rgba(var(--ombre), .45), 0 0 0 .5px rgba(var(--ombre), .35), inset 0 1px 0 rgba(255, 255, 255, .7); }
+#toast { box-shadow: 0 1px 1px rgba(var(--ombre), .35), 2px 8px 22px rgba(var(--ombre), .4), 0 0 0 .5px rgba(var(--ombre), .35); }
+input.txt, .mem-in { box-shadow: inset 0 1px 3px rgba(var(--ombre), .2); }
+
+/* mode léger : sans les grains ni les halos */
+body.leger #app { background-image: radial-gradient(ellipse 80% 70% at 18% 8%, rgba(var(--reflet), .38), rgba(var(--reflet), 0) 70%), linear-gradient(158deg, var(--facade-1), var(--facade-2)); }
+
+/* ---------- cuvettes moulées dans la façade : zones de fader (papier perforé rétroéclairé) et papier du séquenceur ---------- */
+.fzone { border-radius: 3px; box-shadow: 0 0 0 1px rgba(var(--ombre), .3), 0 1px 0 1px rgba(var(--reflet), .72); }
+.fzone > img:first-child {
+  object-position: -9999px 0; border-radius: 3px;
+  --pap: 0 0;
+  --lueur: linear-gradient(transparent, transparent);
+  background:
+    linear-gradient(90deg, rgba(255, 240, 210, .6), rgba(255, 240, 210, 0)) 63.5px 12px / 1px 143px no-repeat,         /* lèvre éclairée de la fente */
+    linear-gradient(90deg, #0C0805 0, #22170F 45%, #090503 100%) 58.5px 12px / 5px 143px no-repeat,                  /* fente du fader */
+    linear-gradient(90deg, rgba(var(--ombre), 0), rgba(var(--ombre), .28) 40%, rgba(var(--ombre), 0)) 53px 9px / 16px 149px no-repeat,
+    var(--lueur),
+    url(../img/seqpaper.jpg) var(--pap) / 960px 640px;
+  /* creux : sombre en haut et à gauche, lèvre claire en bas */
+  box-shadow: inset 0 1px 1px rgba(var(--ombre), .5), inset 0 4px 8px rgba(var(--ombre), .34), inset 2px 0 4px rgba(var(--ombre), .14), inset 0 -1px 0 rgba(var(--reflet), .5);
+}
+/* chaque tranche montre un autre morceau du papier : la répétition ne se voit pas */
+.strip:nth-child(1) .fzone > img:first-child { --pap: -12px -20px; }   .strip:nth-child(2) .fzone > img:first-child { --pap: -248px -300px; }
+.strip:nth-child(3) .fzone > img:first-child { --pap: -476px -96px; }  .strip:nth-child(4) .fzone > img:first-child { --pap: -700px -412px; }
+.strip:nth-child(5) .fzone > img:first-child { --pap: -130px -452px; } .strip:nth-child(6) .fzone > img:first-child { --pap: -560px -250px; }
+.strip:nth-child(7) .fzone > img:first-child { --pap: -820px -60px; }  .strip:nth-child(8) .fzone > img:first-child { --pap: -360px -180px; }
+/* piste choisie : le rétroéclairage chauffe un peu */
+.strip.sel .fzone > img:first-child { --lueur: radial-gradient(ellipse 80% 70% at 50% 45%, rgba(255, 196, 110, .22), rgba(255, 196, 110, 0) 75%); }
+.paper { box-shadow: 0 0 0 1px rgba(var(--ombre), .3), 0 1px 0 1px rgba(var(--reflet), .72), inset 0 1px 1px rgba(var(--ombre), .45), inset 0 5px 12px rgba(var(--ombre), .26), inset 2px 0 6px rgba(var(--ombre), .12); }

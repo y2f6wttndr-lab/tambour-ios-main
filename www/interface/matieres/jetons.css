@@ -1,0 +1,76 @@
+/* TAMBOUR·5 — charte matières · JETONS (palette, lumière, reliefs, grains)
+ * Une seule lumière pour tout l'appareil : en haut et un peu à gauche, plus une ambiance chaude.
+ * Reflets sur le bord haut (haut-gauche) des reliefs, en bas pour un creux ; ombres vers le bas, un peu à droite.
+ * Chaque ombre a deux couches : contact (courte, nette) + portée (longue, douce). Jamais de gris ni de noir pur :
+ * toutes les ombres sont tirées du bois sombre #2A2019.
+ * Licence : GPL-3.0 (voir CREDITS.md). */
+:root {
+  /* ---- lumière ---- */
+  --light-x: 1px;                 /* décalage horizontal des ombres portées (vers la droite) */
+  --light-y: 2px;                 /* décalage vertical (vers le bas) */
+  --ombre: 42, 32, 25;            /* #2A2019 : brun chaud du bois sombre */
+  --reflet: 255, 250, 238;        /* reflet crème chaud */
+  --ao: 0 0 0 .5px rgba(var(--ombre), .22), 0 0 3px rgba(var(--ombre), .16);   /* occlusion au pied d'un objet posé */
+
+  /* ---- niveaux de relief : contact + portée ---- */
+  --elev-1: 0 .5px .5px rgba(var(--ombre), .34), calc(var(--light-x) * .5) calc(var(--light-y) * .6) 2px rgba(var(--ombre), .16);
+  --elev-2: 0 1px 1px rgba(var(--ombre), .42), var(--light-x) calc(var(--light-y) * 1.3) 4px rgba(var(--ombre), .26);
+  --elev-3: 0 1.5px 1.5px rgba(var(--ombre), .52), calc(var(--light-x) * 1.5) calc(var(--light-y) * 2.2) 7px rgba(var(--ombre), .32);
+
+  /* ---- façade crème (ABS mat) ---- */
+  --facade-1: #E2DCD2;            /* lumière (A, barre du haut) */
+  --facade-2: #C5C1B6;            /* ombre (A, zone des tranches) */
+  --facade-3: #AFADA8;            /* boîtier dans l'ombre (B) */
+  --encre: #241D18;               /* sérigraphie brun-noir */
+
+  /* ---- bois des joues ---- */
+  --bois-1: #5C4636; --bois-2: #4E3423; --bois-3: #2A2019;
+
+  /* ---- plastique moulé crème des touches ---- */
+  --pl-hi: #F6F2EA; --pl: #E7E1D6; --pl-lo: #D2CBBE; --pl-bord: #B9B1A3;
+  /* touche crème rétroéclairée (allumée) */
+  --pl-on-coeur: #FFF6D6; --pl-on: #FBE3A2; --pl-on-corps: #FAC85A; --pl-on-bord: #D9A24E;
+
+  /* ---- plaque de nom, écrans ---- */
+  --plaque: #1D1D1D;
+  --dalle-centre: #2F261C; --dalle-bord: #18120C; --dalle-noir: #0C0805;
+  --lunette-1: #2E2A26; --lunette-2: #1C1A18; --lunette-3: #121110;
+  --amb-trace: #EEB665; --amb-arc: #F3B254; --amb-grille: #EEB051; --amb-bpm: #F0B45E; --amb-etiq: #DCA554;
+  --oled-1: #111315; --oled-2: #030406; --oled-txt: #B4C0C6;
+
+  /* ---- silicone et caoutchouc ---- */
+  --pad-repos: #5D4738; --pad-repos-hi: #6E5645; --pad-repos-lo: #45342A; --pad-repos-bord: #33261E;
+  --pad-coeur: #FDE5AB; --pad-corps: #FAC85A; --pad-bord: #D4894E;
+  --alea-coeur: #FFD2BE; --alea-corps: #FD7D5D; --alea-bord: #C9503C;
+  --lit-1: #DDC69F; --lit-2: #BC9366; --lit-3: #614C3D; --lit-4: #3F3229;
+
+  /* ---- métal ---- */
+  --alu-1: #EDEDEA; --alu-2: #CBCCCB; --alu-3: #A9A8A6; --alu-4: #88837D; --alu-5: #6D6A66;
+  --laiton-1: #E2D0A2; --laiton-2: #C0A97B; --laiton-3: #89734D; --laiton-4: #7A6039; --laiton-5: #5F4A2F;
+
+  /* ---- grains : tuiles précalculées dans interface/textures/, une par matière (jamais la même pour deux matières).
+   * Les url() sont écrites dans chaque feuille de matière (une url() rangée dans une variable ne se résout pas
+   * pareil dans Safari et dans Chrome). Échelles : façade 256 px + 900 px, bois 24 × 640 px, silicone 96 px,
+   * tapis des pads 160 px, métal 64 px. */
+}
+
+/* ---- écran du kit (nouvelle interface, maquettes validées du sampler) : fond, encres, palette des rangées de pads ----
+ * Une couleur par rangée de pads, dans cet ordre (calques.json du kit v1). Les composants (interface/composants/) ne prennent
+ * leurs couleurs qu'ici. */
+:root {
+  --tb-screen-bg: #070707;        /* fond noir chaud de l'écran */
+  --tb-ink: #D4D4D0;              /* texte principal */
+  --tb-dim: #9A9A94;              /* libellés */
+  --tb-faint: #8A8A84;            /* titres de section, échelles */
+  --tb-line: #3A3A36;             /* filets, bordures pleines */
+  --tb-dot: #8A8A4C;              /* contours pointillés (puces, pads vides) */
+  --tb-well: #0E0E0D;             /* pad vide */
+  --tb-wave-bg: #0C0C0B;          /* fond de la forme d'onde */
+  --tb-wave-off: #5A1F3D;         /* onde hors de la zone jouée */
+  --tb-touche: #E9E6DF;           /* touche blanche */
+  --tb-font: 'Doto', 'Share Tech Mono', monospace;
+  --tb-magenta: #E8156F; --tb-orange: #F08C00; --tb-jaune: #E0D020; --tb-vert: #12C043;
+  --tb-bleu: #1890E0; --tb-violet: #8F6CF0; --tb-rose: #F27BB0; --tb-creme: #E8D6B4;
+  --tb-debut: var(--tb-vert);     /* marqueur DÉBUT */
+  --tb-fin: var(--tb-orange);     /* marqueur FIN */
+}

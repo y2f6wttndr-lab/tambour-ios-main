@@ -1,0 +1,142 @@
+# Compile TAMBOUR pour iPad sur un Mac de GitHub, sans signature.
+# Le fichier TAMBOUR.ipa obtenu se signe et s'installe depuis Windows
+# avec Sideloadly (identifiant Apple gratuit).
+#
+# Gratuit si le dépôt est public. Dépôt privé : les minutes macOS
+# comptent x10 dans le quota gratuit.
+#
+# Deux travaux : « verifications » (Linux, secondes) sur chaque envoi et chaque
+# demande de tirage ; « ipa » (macOS) seulement sur main et à la demande.
+
+name: iOS (ipa non signée)
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  pull_request:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+    inputs:
+      orientation:
+        description: 'Orientation verrouillée de l’app (paysage ou portrait)'
+        default: paysage
+        type: choice
+        options: [paysage, portrait]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Moteur assemblé, syntaxe de tous les scripts, câblage de index.html, tests sans
+  # navigateur : aucun npm install (les outils n'ont aucune dépendance).
+  verifications:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Moteur assemblé, syntaxe, appels de index.html
+        run: node outils/verifier.js
+
+      - name: Tests sans navigateur (grille DJ, PLL des platines, FREDONNE)
+        run: |
+          node outils/test-sync.js
+          node outils/essai-worklet-platine.js
+          node outils/test-fredonne.js
+
+  ipa:
+    # pas de build macOS sur les demandes de tirage (minutes x10) : « verifications » suffit
+    if: github.event_name != 'pull_request'
+    runs-on: macos-26          # Xcode 26, exigé par Capacitor 8
+    timeout-minutes: 30
+    env:
+      NATIF: oui               # passe à « non » si le repli sans module natif est utilisé
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm             # nécessite package-lock.json, versionné avec le dépôt
+
+      - name: Outils
+        run: |
+          xcodebuild -version
+          node -v
+
+      - name: Moteur assemblé et JavaScript lisible
+        run: |
+          # le moteur s'écrit en morceaux (sources/moteur/) : moteur.js doit correspondre à ses morceaux
+          node outils/assembler.js --verifier
+          # aucune erreur de syntaxe dans les fichiers de l'app
+          find www -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Projet Xcode avec le module natif (Link, MIDI réseau, dossier TAMBOUR)
+        id: prep
+        continue-on-error: true
+        env:
+          ORIENTATION: ${{ inputs.orientation || 'paysage' }}
+        run: bash outils/ios-preparer.sh avec
+
+      - name: Compilation (sans signature)
+        id: build1
+        if: steps.prep.outcome == 'success'
+        continue-on-error: true
+        run: |
+          # Capacitor 8 (SPM) ne partage pas forcément le schéma « App » : on retente par cible.
+          set +e
+          build() {
+            xcodebuild -project ios/App/App.xcodeproj "$@" -configuration Release -sdk iphoneos \
+              -destination 'generic/platform=iOS' -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+              CURRENT_PROJECT_VERSION=${{ github.run_number }} build
+          }
+          build -scheme App
+          if [ $? -ne 0 ]; then
+            echo "::warning::schéma « App » absent ou en échec : nouvelle tentative par cible"
+            build -target App
+          fi
+
+      # si le module natif ne compile pas, l'app est quand même produite, sans Link ni MIDI réseau (le reste marche)
+      - name: Compilation de secours (sans le module natif)
+        if: steps.prep.outcome == 'failure' || steps.build1.outcome == 'failure'
+        env:
+          ORIENTATION: ${{ inputs.orientation || 'paysage' }}
+        run: |
+          echo "NATIF=non" >> "$GITHUB_ENV"
+          echo "::warning::Module natif TAMBOUR (Link / MIDI réseau) non compilé : app produite sans lui"
+          rm -rf build
+          bash outils/ios-preparer.sh sans
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} build
+
+      - name: Fichier .ipa
+        run: |
+          APP=build/Build/Products/Release-iphoneos/App.app
+          test -d "$APP" || { echo "App.app introuvable"; exit 1; }
+          # le nom de l'artefact dit si le module natif est dedans : un repli ne doit pas passer pour un build complet
+          if [ "$NATIF" = oui ] && ! strings "$APP/App" | grep -q TambourNatif; then
+            echo "::warning::le module natif TambourNatif n'est pas dans le binaire (build « avec » pourtant)"
+          fi
+          mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          cd out && zip -qry TAMBOUR.ipa Payload
+          ls -lh TAMBOUR.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TAMBOUR-ipa-${{ github.run_number }}-natif-${{ env.NATIF }}
+          path: out/TAMBOUR.ipa
+          retention-days: 14

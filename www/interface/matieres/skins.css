@@ -1,0 +1,39 @@
+/* TAMBOUR·5 — SKINS (v3, étape 3). Chargée en dernier : chaque skin est une classe sur <html> (sk-nuit, sk-plat, sk-cyber)
+ * et des jetons --sk-* que l'on peut changer (RÉGLAGES › SKIN : couleurs, image de fond). Sans classe : le skin photoréaliste GA-1.
+ * Licence : GPL-3.0 (voir CREDITS.md). */
+:root { --sk-bg: #E2DED6; --sk-key: #E7E1D6; --sk-key-on: #FAC85A; --sk-txt: #2E2924; --sk-acc: #FFB13D; --sk-img: none; }
+
+/* ---------- NUIT : toute la façade baissée, les écrans gardent leur éclat (pour la scène) ---------- */
+html.sk-nuit #app { filter: brightness(.58) contrast(1.08) saturate(.9); }
+html.sk-nuit .kb-scr, html.sk-nuit .edit, html.sk-nuit .lcd, html.sk-nuit .pop, html.sk-nuit .toast, html.sk-nuit .key.on, html.sk-nuit .key.lit { filter: brightness(1.55); }
+
+/* ---------- PLAT ET LÉGER / CYBER : sans rendus photo, touches dessinées en CSS (le plus léger pour les vieux iPad) ---------- */
+html.sk-plat #app, html.sk-cyber #app { background: var(--sk-bg) var(--sk-img) center / cover no-repeat !important; }
+html.sk-plat .key::before, html.sk-cyber .key::before {
+  content: '' !important; position: absolute; inset: 0 !important; border: 0 !important; border-image: none !important;
+  background: var(--sk-key) !important; border-radius: 8px !important; box-shadow: 0 1px 0 rgba(0,0,0,.22) !important; transform: none; }
+html.sk-plat .key.on::before, html.sk-plat .key.lit::before, html.sk-cyber .key.on::before, html.sk-cyber .key.lit::before { background: var(--sk-key-on) !important; }
+html.sk-plat .key.down::before, html.sk-cyber .key.down::before { filter: brightness(.9); }
+html.sk-plat .key::after, html.sk-cyber .key::after { display: none !important; }
+html.sk-plat .key span, html.sk-cyber .key span { color: var(--sk-txt) !important; text-shadow: none !important; }
+html.sk-plat .key.on span, html.sk-plat .key.lit span { color: #241508 !important; }
+/* touches de couleur : la couleur reste, à plat */
+html.sk-plat .key.m-k_edit::before { background: #E9AD82 !important; } html.sk-plat .key.m-k_mute::before { background: #BC97A0 !important; }
+html.sk-plat .key.m-k_solo::before { background: #93C6C4 !important; } html.sk-plat .key.m-k_rec::before { background: #9DAA80 !important; }
+html.sk-plat .key.tr.m-tr_play::before { background: #F5A623 !important; } html.sk-plat .key.tr.m-tr_loop::before { background: #57B85A !important; }
+html.sk-plat .key.tr.m-tr_rec::before { background: #D9443A !important; } html.sk-plat .key.tr.m-tr_stop::before { background: #3A8FD4 !important; }
+html.sk-plat .key.on.m-k_edit::before, html.sk-plat .key.on.m-k_mute::before, html.sk-plat .key.on.m-k_solo::before, html.sk-plat .key.on.m-k_rec::before { background: var(--sk-key-on) !important; }
+html.sk-plat .k62 > img, html.sk-cyber .k62 > img { background: radial-gradient(circle at 40% 35%, #F4EFE6, #BDB6AA 62%, #8F897F) !important; border-radius: 50% !important; }
+html.sk-plat .rglass, html.sk-plat .ed-glass, html.sk-cyber .rglass, html.sk-cyber .ed-glass { display: none !important; }
+html.sk-plat *, html.sk-cyber * { transition: none !important; }
+
+/* ---------- CYBER : nuit violette, touches sombres cerclées de néon ---------- */
+html.sk-cyber { --sk-bg: #0B0614; --sk-key: #1A0F2B; --sk-key-on: #FF3CC8; --sk-txt: #7FF6EC; --sk-acc: #FF3CC8; }
+html.sk-cyber #app { background-image: linear-gradient(rgba(127,246,236,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(127,246,236,.06) 1px, transparent 1px), var(--sk-img) !important; background-size: 24px 24px, 24px 24px, cover !important; color: var(--sk-txt); }
+html.sk-cyber .key::before { box-shadow: 0 0 0 1px rgba(127,246,236,.55), 0 0 10px rgba(127,246,236,.2) !important; }
+html.sk-cyber .key.on::before, html.sk-cyber .key.lit::before { box-shadow: 0 0 0 1px #FF3CC8, 0 0 16px #FF3CC8 !important; }
+html.sk-cyber .key.on span, html.sk-cyber .key.lit span { color: #12052A !important; }
+html.sk-cyber .k62 > img { filter: hue-rotate(250deg) saturate(1.6) brightness(.8); }
+html.sk-cyber .kl, html.sk-cyber .kv, html.sk-cyber .rk, html.sk-cyber .legend, html.sk-cyber .fzone, html.sk-cyber label { color: var(--sk-txt) !important; }
+html.sk-cyber .key span.ico { color: var(--sk-txt) !important; opacity: 1; }
+html.sk-cyber .key.tr.lit span.ico { color: #12052A !important; }

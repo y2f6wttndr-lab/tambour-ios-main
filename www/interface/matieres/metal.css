@@ -1,0 +1,40 @@
+/* TAMBOUR·5 — charte matières · MÉTAL ET PLAQUES
+ * Seulement ce qui existe déjà : potards en laiton (FILTRE, SHUFFLE, GROOVE, macros), chapeaux de fader en aluminium brossé,
+ * plaquettes de nom en aluminium anodisé noir. Aucun potard ni fader n'est ajouté.
+ * Licence : GPL-3.0 (voir CREDITS.md). */
+
+/* ---------- potards en laiton tourné : la lumière reste fixe, seul l'index tourne ---------- */
+.k62 > img {
+  max-width: none; box-sizing: border-box; padding: 16.13%; object-position: -9999px 0; border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 30%, rgba(255, 252, 236, .9) 0, rgba(255, 248, 225, .42) 11%, rgba(255, 245, 220, 0) 34%) content-box,   /* reflet */
+    radial-gradient(circle closest-side, rgba(40, 28, 16, 0) 0 70%, rgba(40, 28, 16, .3) 90%, rgba(40, 28, 16, .62) 100%) content-box,      /* arrondi du bord */
+    radial-gradient(circle closest-side, rgba(255, 240, 210, 0) 0 52%, rgba(255, 240, 210, .38) 56%, rgba(255, 240, 210, 0) 61%) content-box, /* lèvre usinée */
+    conic-gradient(from 205deg, var(--laiton-2), var(--laiton-4) 10%, var(--laiton-1) 22%, var(--laiton-3) 36%, var(--laiton-2) 50%,
+      var(--laiton-4) 62%, var(--laiton-1) 74%, var(--laiton-3) 88%, var(--laiton-2)) content-box,                                            /* reflets du métal tourné */
+    radial-gradient(circle closest-side at 54% 57%, rgba(var(--ombre), .55) 0 70%, rgba(var(--ombre), .2) 84%, rgba(var(--ombre), 0) 100%) border-box;  /* ombre sur la façade */
+}
+.rotor i { background: #24180B; box-shadow: 0 .8px 0 rgba(255, 238, 200, .55), inset 0 .5px 1px rgba(0, 0, 0, .6); }   /* index gravé */
+.k62.touch > img { filter: brightness(1.05); }
+
+/* ---------- chapeau de fader en aluminium brossé (écran « faders et boutons ») ---------- */
+.fcap {
+  max-width: none; box-sizing: border-box; padding: 7px 8px 9px 8px; object-position: -9999px 0; border-radius: 11px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 10.5px, #1B1713 10.5px 12.5px, rgba(255, 255, 255, .6) 12.5px 13.4px, rgba(255, 255, 255, 0) 13.4px) content-box,   /* trait d'index gravé */
+    url(../textures/metal-brosse.webp) 0 0 / 64px 64px content-box,
+    linear-gradient(180deg, #F6F6F3 0%, var(--alu-2) 20%, var(--alu-3) 46%, #DCDCD8 58%, var(--alu-3) 80%, var(--alu-4) 100%) content-box,
+    radial-gradient(closest-side at 54% 60%, rgba(var(--ombre), .55) 0 68%, rgba(var(--ombre), .18) 86%, rgba(var(--ombre), 0) 100%) border-box;
+}
+
+/* ---------- 11. plaquettes de nom de piste (séquenceur) : aluminium anodisé noir, texte gravé blanc ---------- */
+.pl {
+  border-radius: 2px;
+  background: linear-gradient(180deg, #2B2A28 0%, var(--plaque) 46%, #151514 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 -1px 0 rgba(0, 0, 0, .55), 0 0 0 .5px rgba(var(--ombre), .7), var(--elev-1);
+  color: #EDEAE3; text-shadow: 0 -.5px 0 rgba(0, 0, 0, .8), 0 .5px 0 rgba(255, 255, 255, .08);
+}
+.sel .pl { color: #FFD58A; text-shadow: 0 0 2px rgba(255, 190, 100, .8), 0 0 7px rgba(255, 160, 50, .4); }
+/* filet de couleur de la piste : bande imprimée, une lueur très faible quand la piste est choisie */
+.cbar { opacity: .85; box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .25); }
+.srow.sel .cbar { opacity: 1; box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .3), 0 0 5px rgba(255, 200, 120, .45); }

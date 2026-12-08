@@ -1,0 +1,19 @@
+# fins de ligne stables entre Windows et macOS (l'assemblage écrit en LF et compare le texte)
+* text=auto eol=lf
+*.sh text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+
+# binaires
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.woff2 binary
+*.a binary
+*.xcframework/** binary
+*.framework/** binary

@@ -1,0 +1,10 @@
+{
+  "appId": "com.symphonikla.tambour",
+  "appName": "TAMBOUR",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#14110d"
+  }
+}

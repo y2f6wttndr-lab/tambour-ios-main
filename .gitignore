@@ -1,0 +1,11 @@
+# copie faite à la compilation (outils/ios-preparer.sh)
+plugins/tambour-natif/LinkKit.xcframework/
+plugins/tambour-natif/MixfaderSDK_iOS.xcframework/
+node_modules/
+/ios/
+/build/
+/out/
+
+# OS
+.DS_Store
+Thumbs.db

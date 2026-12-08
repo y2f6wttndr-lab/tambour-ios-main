@@ -1,0 +1,122 @@
+/* TAMBOUR·5 — charte matières · VERRE ET ÉCRANS
+ * grand écran (lunette, dalle ambre, vitre), afficheur BPM, ligne d'aide, mini-écrans des tranches,
+ * écrans de RÉGLAGES et du CLAVIER, colonnes d'EFFETS, voyants-ampoules du séquenceur.
+ * L'ambre ne sert qu'à l'intérieur des écrans ; les graphismes affichés (molettes FM, courbes) restent plats et lumineux.
+ * Licence : GPL-3.0 (voir CREDITS.md). */
+
+/* ---------- petits écrans ambre (BPM, ligne d'aide, informations, encodeurs du PAS À PAS, colonnes d'EFFETS) ---------- */
+.lcd {
+  background: radial-gradient(ellipse 120% 100% at 45% 35%, #21180F 0, #130D08 60%, var(--dalle-noir) 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, .85), inset 0 0 0 1px rgba(0, 0, 0, .8),   /* écran encastré */
+    0 0 0 2px var(--lunette-2),                                              /* lunette */
+    0 -.5px 0 2px #403A34,                                                   /* arête haute de la lunette */
+    0 0 0 2.5px rgba(var(--ombre), .45),                                     /* contact dans la façade */
+    0 1px 0 2.5px rgba(var(--reflet), .7);                                   /* lèvre basse du logement (creux : reflet en bas) */
+}
+/* panneaux flottants (aide, choix de page du SMC) : la même vitre, posée au-dessus de la façade */
+.tipb.lcd, .mode-pop.lcd, .shift-pop {
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .85), inset 0 0 0 1px rgba(0, 0, 0, .8), 0 0 0 2px var(--lunette-2), 0 -.5px 0 2px #403A34,
+    0 1px 1px 2px rgba(var(--ombre), .45), 3px 12px 30px rgba(var(--ombre), .5);
+}
+.layer-ban.lcd { box-shadow: inset 0 2px 4px rgba(0, 0, 0, .85), 0 0 0 2px var(--lunette-2), 0 -.5px 0 2px #403A34, 0 1px 1px 2px rgba(var(--ombre), .4), 2px 6px 14px rgba(var(--ombre), .35); }
+/* reflet de vitre : une diagonale très transparente et une arête claire en haut */
+.glare { background:
+  linear-gradient(180deg, rgba(255, 246, 230, .1) 0, rgba(255, 246, 230, 0) 1.5px),
+  linear-gradient(163deg, rgba(255, 255, 255, .1) 0%, rgba(255, 255, 255, .03) 34%, rgba(255, 255, 255, 0) 46%); }
+
+/* ---------- 7. afficheur BPM : chiffres ambre derrière une vitre fumée, lueur en deux couches ---------- */
+.bpm .v { color: var(--amb-bpm); text-shadow: 0 0 1.5px rgba(255, 196, 110, .85), 0 0 8px rgba(255, 160, 50, .42); }
+.bpm .k { color: #C38B45; text-shadow: 0 0 4px rgba(255, 160, 50, .3); }
+.bpm.touch { box-shadow: inset 0 2px 4px rgba(0, 0, 0, .85), inset 0 0 0 1px rgba(0, 0, 0, .8), 0 0 0 2px #6B4A18, 0 0 0 2.5px rgba(var(--ombre), .45), 0 1px 0 2.5px rgba(var(--reflet), .7), 0 0 10px rgba(255, 170, 60, .35); }
+.bpm .beat { background: #3A2610; box-shadow: inset 0 .5px 1px rgba(0, 0, 0, .8); }
+.bpm .beat.on { background: #FFD48A; box-shadow: 0 0 2px #FFB13D, 0 0 6px rgba(255, 170, 60, .8); }
+
+/* textes ambre des écrans : lueur nette + lueur large et transparente */
+.legend .lg-pg, .lcdt, .ak-v, .fx-info span, .pas-info span, .pe-v, .rtxt, .stv, .sh-t, .wiz-t, .pgc-t span, .tipb b, .mp-t, .layer-ban b, .kb-lcd {
+  text-shadow: 0 0 1.5px rgba(255, 190, 100, .75), 0 0 7px rgba(255, 160, 50, .35); }
+.chip, .chip-a { text-shadow: 0 0 1.5px rgba(255, 190, 100, .75), 0 0 6px rgba(255, 160, 50, .35); }
+.chip.solid { box-shadow: 0 0 3px rgba(255, 190, 90, .7), 0 0 12px rgba(255, 160, 50, .35); }
+.lgc { box-shadow: inset 0 0 4px rgba(255, 177, 61, .08); }
+.lgc.on { box-shadow: 0 0 2px rgba(255, 190, 90, .7), 0 0 8px rgba(255, 160, 50, .35); }
+
+/* ---------- 8. grand écran : lunette noire mate, dalle ambre rétroéclairée, épaisse vitre ---------- */
+/* ordre de profondeur : lunette derrière, dalle, puis la vitre (qui ne bloque aucun geste) */
+.ed-bezel { z-index: 0; } .ed-inner { z-index: 1; } .ed-glass { z-index: 2; }
+.ed-bezel {
+  max-width: none; box-sizing: border-box; padding: 14px; object-position: -9999px 0; border-radius: 26px;
+  background:
+    linear-gradient(180deg, rgba(255, 242, 222, .2) 0, rgba(255, 242, 222, .05) 1.2px, rgba(255, 242, 222, 0) 2.5px) content-box,   /* arête haute */
+    linear-gradient(90deg, rgba(255, 242, 222, .07) 0, rgba(255, 242, 222, 0) 4px) content-box,
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 80%, rgba(0, 0, 0, .25) 100%) content-box,
+    linear-gradient(180deg, var(--lunette-1) 0%, var(--lunette-2) 38%, var(--lunette-3) 100%) content-box;
+  /* ombre de contact puis ombre portée sur la façade (forme de la lunette, rétrécie de la marge de 14 px) */
+  box-shadow: 0 1.5px 1.5px -14px rgba(var(--ombre), .7), 1.5px 6px 12px -14px rgba(var(--ombre), .45), 0 0 4px -13px rgba(var(--ombre), .35);
+}
+.ed-inner {
+  background: radial-gradient(ellipse 70% 80% at 48% 42%, var(--dalle-centre) 0, #22190F 42%, var(--dalle-bord) 78%, var(--dalle-noir) 100%);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, .8), inset 0 0 0 1px rgba(0, 0, 0, .85), inset 0 0 22px rgba(0, 0, 0, .4);   /* ombre interne profonde vers la dalle */
+}
+.ed-glass {
+  object-position: -9999px 0;
+  background:
+    linear-gradient(163deg, rgba(255, 255, 255, .075) 0%, rgba(255, 255, 255, .028) 30%, rgba(255, 255, 255, 0) 44%),   /* reflet diagonal */
+    radial-gradient(ellipse 80% 75% at 50% 45%, rgba(0, 0, 0, 0) 66%, rgba(0, 0, 0, .22) 100%),                          /* léger vignettage */
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .06) 0 1px, rgba(0, 0, 0, 0) 1px 3px);                                 /* trame fine de la dalle */
+  box-shadow: inset 0 1px 0 rgba(255, 240, 220, .07);
+}
+canvas.env { border-color: rgba(238, 176, 81, .55); }
+.ak-lr { color: #EFC07C; }
+
+/* ---------- 12. mini-écrans des tranches : LCD encastré sous vitre ---------- */
+.oled {
+  background: linear-gradient(180deg, var(--oled-1), var(--oled-2));
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .95), inset 0 0 0 1px rgba(0, 0, 0, .9),
+    0 0 0 1.5px #201E1C, 0 -.5px 0 1.5px #3E3A35, 0 0 0 2px rgba(var(--ombre), .5), 0 1px 0 2px rgba(var(--reflet), .7);
+}
+.strip.sel .oled.big, .strip.sel .oled.small2 {
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .95), inset 0 0 0 1px rgba(0, 0, 0, .9),
+    0 0 0 1.5px #201E1C, 0 0 0 3.5px rgba(255, 177, 61, .72), 0 0 10px 3px rgba(255, 170, 60, .28); }
+.otx { text-shadow: 0 0 3px rgba(120, 210, 255, .45); }
+.onm { text-shadow: 0 0 3px rgba(160, 220, 255, .4); }
+.strip.sel .onm { text-shadow: 0 0 2px rgba(255, 190, 100, .8), 0 0 7px rgba(255, 160, 50, .4); }
+.pix::after { background: linear-gradient(160deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .02) 30%, rgba(255, 255, 255, 0) 42%); }
+.obar { background: repeating-linear-gradient(90deg, rgba(221, 246, 255, .09) 0 4px, transparent 4px 6px); }   /* segments éteints, très sombres */
+.odot { box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), inset 0 .5px 1px rgba(0, 0, 0, .5); }
+
+/* ---------- écrans de RÉGLAGES et du CLAVIER : même lunette que le grand écran ---------- */
+.rscreen {
+  background: radial-gradient(ellipse 75% 80% at 40% 30%, #2A2016 0, #18110B 50%, var(--dalle-noir) 100%);
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, .85), inset 0 2px 6px rgba(0, 0, 0, .9),
+    0 0 0 2px #0C0A08, 0 0 0 9px var(--lunette-2), 0 -1px 0 9px #47403A, 0 1px 1px 9.5px rgba(var(--ombre), .55), 1.5px 6px 12px 9px rgba(var(--ombre), .32);
+}
+.kb-scr {
+  background: radial-gradient(ellipse 75% 80% at 40% 30%, #2A2016 0, #18110B 50%, var(--dalle-noir) 100%);
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, .85), inset 0 2px 6px rgba(0, 0, 0, .9),
+    0 0 0 2px #0C0A08, 0 0 0 7px var(--lunette-2), 0 -1px 0 7px #47403A, 0 1px 1px 7.5px rgba(var(--ombre), .55), 1.5px 5px 10px 7px rgba(var(--ombre), .3);
+}
+.rglass { background: linear-gradient(160deg, rgba(255, 255, 255, .065), rgba(255, 255, 255, .02) 28%, rgba(255, 255, 255, 0) 40%); }
+.kb-oct { background: radial-gradient(ellipse at 45% 35%, #21180F, var(--dalle-noir)); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .85), 0 0 0 1.5px var(--lunette-2), 0 0 0 2px rgba(var(--ombre), .45), 0 1px 0 2px rgba(var(--reflet), .7); }
+.mon { background: linear-gradient(180deg, var(--oled-1), var(--oled-2)); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .9); }
+
+/* ---------- boîtier du clavier : ombres teintées ---------- */
+.kbd-case { background: linear-gradient(#2E2925, #15120F); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .8), 0 0 0 1px rgba(var(--ombre), .6), 0 1px 0 1px rgba(var(--reflet), .65); }
+.kw { box-shadow: inset 0 -7px 0 #DDD4C2, inset 1px 0 0 rgba(255, 255, 255, .9), inset -1px 0 0 rgba(var(--ombre), .18), 0 2px 2px rgba(var(--ombre), .55); }
+.kb { box-shadow: inset 0 -6px 0 #121110, inset 1px 0 1px rgba(255, 255, 255, .16), 1px 3px 4px rgba(var(--ombre), .7); }
+
+/* ---------- voyants-ampoules du séquenceur : verre sombre dans une bague en aluminium ---------- */
+.bulb > img { max-width: none; box-sizing: border-box; padding: 8px; object-position: -9999px 0; border-radius: 50%; }
+.bulb > img:first-child {
+  background:
+    radial-gradient(circle at 37% 31%, rgba(255, 255, 255, .75) 0, rgba(255, 255, 255, .2) 1.6px, rgba(255, 255, 255, 0) 4px) content-box,   /* reflet du dôme */
+    radial-gradient(circle closest-side, #3A2C20 0, #1E150E 52%, #120C08 70%, rgba(14, 10, 7, .95) 74%, rgba(14, 10, 7, 0) 77%) content-box,
+    conic-gradient(from 200deg, var(--alu-1), var(--alu-4) 12%, var(--alu-2) 26%, var(--alu-5) 40%, var(--alu-2) 55%, var(--alu-4) 70%, var(--alu-1) 85%, var(--alu-3)) content-box;
+  box-shadow: .5px 1.5px 1.5px -8px rgba(var(--ombre), .65), 1px 3px 4px -8px rgba(var(--ombre), .35);
+}
+.bulb > img.bulb-on {
+  background:
+    radial-gradient(circle at 37% 31%, rgba(255, 255, 255, .85) 0, rgba(255, 255, 255, 0) 3.5px) content-box,
+    radial-gradient(circle closest-side, #FFF5D2 0, #FFD173 26%, #F59A2E 52%, #C8631A 70%, rgba(200, 99, 26, 0) 75%) content-box;
+  box-shadow: 0 0 12px -4px rgba(255, 170, 60, .95);
+}
+body.leger .bulb > img.bulb-on { box-shadow: none; }

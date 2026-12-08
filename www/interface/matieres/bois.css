@@ -1,0 +1,37 @@
+/* TAMBOUR·5 — charte matières · BOIS (joues latérales en bois massif huilé, veines verticales, comme les côtés du GA-1)
+ * Les joues sont dessinées sur le calque .vignette (au-dessus de tout, sans gestes) : elles occupent les 22 px
+ * du bord où il n'y a aucun contrôle ; le coin arrondi de l'appareil les découpe.
+ * Licence : GPL-3.0 (voir CREDITS.md). */
+.vignette::before, .vignette::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 22px; pointer-events: none;
+  background-color: var(--bois-2);
+}
+/* joue gauche : arrondi de la planche, fin reflet clair sur l'arête intérieure, puis la jointure */
+.vignette::before {
+  left: 0;
+  background-image:
+    linear-gradient(180deg, rgba(255, 220, 180, .14), rgba(255, 220, 180, 0) 24%, rgba(var(--ombre), 0) 70%, rgba(var(--ombre), .26) 100%),
+    linear-gradient(90deg, rgba(var(--ombre), .5) 0, rgba(var(--ombre), .12) 3px, rgba(var(--ombre), 0) 8px,
+      rgba(255, 214, 170, .06) 14px, rgba(255, 214, 170, .22) 18.5px, rgba(255, 226, 190, .4) 19.6px, rgba(255, 214, 170, .08) 20.6px, rgba(var(--ombre), .5) 22px),
+    url(../textures/bois-joue.webp);
+  background-size: 100% 100%, 100% 100%, 24px 640px;
+  background-repeat: no-repeat, no-repeat, repeat-y;
+  /* ombre de contact sur la façade, puis ombre portée (la lumière vient de la gauche : l'ombre tombe sur la façade) */
+  box-shadow: 1px 0 0 rgba(var(--ombre), .42), 2px 1px 3px rgba(var(--ombre), .3), 5px 2px 9px rgba(var(--ombre), .12);
+}
+/* joue droite : sa face intérieure regarde la lumière (reflet plus franc), seulement une occlusion sur la façade */
+.vignette::after {
+  right: 0;
+  background-image:
+    linear-gradient(180deg, rgba(255, 220, 180, .14), rgba(255, 220, 180, 0) 24%, rgba(var(--ombre), 0) 70%, rgba(var(--ombre), .26) 100%),
+    linear-gradient(90deg, rgba(var(--ombre), .42) 0, rgba(255, 214, 170, .2) 1.5px, rgba(255, 226, 190, .48) 2.5px, rgba(255, 214, 170, .16) 4px,
+      rgba(255, 214, 170, .04) 8px, rgba(var(--ombre), 0) 12px, rgba(var(--ombre), .16) 18px, rgba(var(--ombre), .5) 22px),
+    url(../textures/bois-joue.webp);
+  background-size: 100% 100%, 100% 100%, 24px 640px;
+  background-position: 0 0, 0 0, 0 -211px;
+  background-repeat: no-repeat, no-repeat, repeat-y;
+  box-shadow: -1px 0 0 rgba(var(--ombre), .3), -2px 0 4px rgba(var(--ombre), .12);
+}
+body.leger .vignette::before, body.leger .vignette::after { box-shadow: none; }
+/* les joues et le voile d'ambiance ne se redessinent jamais avec le reste */
+.vignette { will-change: transform; }

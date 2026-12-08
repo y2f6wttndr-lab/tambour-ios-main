@@ -1,0 +1,25 @@
+{
+  "name": "tambour-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Enveloppe iOS (Capacitor 8) de l'interface TAMBOUR, avec MIDI natif CoreMIDI",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "verifier": "node outils/verifier.js",
+    "assembler": "node outils/assembler.js",
+    "test": "node outils/test-fredonne.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "@eugabrielsilva/capacitor-midi-device": "^8.0.1",
+    "@capacitor/filesystem": "^8.0.0",
+    "tambour-natif": "file:plugins/tambour-natif"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}

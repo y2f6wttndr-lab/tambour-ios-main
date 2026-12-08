@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAMPLER · UI prototype · fredonne et texte-parole</title>
+<style>
+/* Prototype d'interface, sans moteur ni son. Suit la structure du sampler réel
+   (bande de titre, vue centrale, colonne de réglages, clavier en bas), sans matrice ni pads. */
+:root{--bg:#f3f5ee;--panel:#fff;--ink:#1a1e1b;--mute:#5d665f;--line:#d8ddd2;--grid:rgba(40,110,80,.12);--acc:#e0442a;--acc2:#1f6f5c;--doubt:#e0442a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:1fr 240px;gap:10px;padding:10px;min-height:100vh;padding-bottom:190px}
+@media (max-width:760px){.app{grid-template-columns:1fr;padding-bottom:200px}}
+.bar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+.bar b{font-size:15px}
+.tag{font-size:12px;color:var(--mute);padding:2px 8px;border:1px solid var(--line);border-radius:7px}
+button,select,input{font:inherit;min-height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px}
+button{cursor:pointer;font-weight:600}
+button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.view{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+.tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+/* forme d'onde avec tranches */
+#wave{width:100%;height:190px;border-radius:8px;background:var(--bg);display:block;cursor:pointer}
+.small{font-size:12px;color:var(--mute)}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.side h3{font-size:12px;color:var(--mute);margin:4px 0 0;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:2px}
+.hidden{display:none}
+/* bas : clavier de jeu et clavier AZERTY */
+.bottom{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:6px 8px 8px;z-index:4}
+.keys{position:relative;display:flex;height:100px;user-select:none}
+.k{flex:1;border:1px solid #999;border-radius:0 0 5px 5px;background:#fff;color:#333;font-size:10px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;cursor:pointer}
+.k.b{position:absolute;top:0;height:62%;width:3.6%;background:#222;color:#fff;border-color:#000;z-index:2}
+.k.chord{background:#bfe3d6}
+.k.doubt{background:var(--doubt);color:#fff}
+.az{display:none;margin-top:6px}
+.az.on{display:block}
+.azrow{display:flex;justify-content:center;gap:4px;margin-bottom:4px}
+.azrow button{min-width:32px;min-height:34px;padding:0 5px;font-family:ui-monospace,monospace}
+#text{width:100%;min-height:38px;font-size:15px;margin-bottom:4px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg-item{flex:1;min-height:34px}
+</style></head><body>
+<div class="app">
+
+  <!-- bande de titre : mêmes repères que le sampler -->
+  <div class="bar">
+    <b id="piece">SAMPLER</b>
+    <span class="tag" id="mode">MODE : SAMPLER</span>
+    <span class="tag">RACINE C · MAJEUR</span>
+    <span class="tag">120 BPM</span>
+    <span style="flex:1"></span>
+    <button id="mFred">Fredonne → MIDI</button>
+    <button id="mTts">Texte-parole</button>
+    <button id="mNone" class="on">Sampler</button>
+  </div>
+
+  <!-- vue centrale -->
+  <div class="view">
+    <div class="tabs">
+      <button id="vOnde" class="on">ONDE</button>
+      <button id="vAcc">ACCORD</button>
+      <button id="vSon">SON</button>
+    </div>
+
+    <!-- vue ONDE : forme d'onde + tranches (fredonne) ou aperçu du texte (texte-parole) -->
+    <div id="paneOnde">
+      <canvas id="wave" width="900" height="190"></canvas>
+      <p class="small" id="waveHint">Touche une tranche pour la sélectionner : corriger sa note, la remplacer par la voix, ou indiquer un accord.</p>
+    </div>
+
+    <!-- vue ACCORD : racine et gamme -->
+    <div id="paneAcc" class="hidden">
+      <div class="row">
+        <label>Racine<select><option>Do</option><option>Ré</option><option>Mi</option><option>Fa</option><option>Sol</option><option selected>La</option><option>Si</option></select></label>
+        <label>Mode<select><option>mineur</option><option>majeur</option><option>blues</option><option>penta</option></select></label>
+      </div>
+      <p class="small">La racine et le mode servent d'a priori à la transcription et à la correction.</p>
+    </div>
+
+    <!-- vue SON : réglages de voix (texte-parole) -->
+    <div id="paneSon" class="hidden">
+      <div class="row">
+        <label>Voix<select id="voice"><option>Parole</option><option>Robot</option><option>Fantôme</option><option>Alerte</option><option>Chuchoté</option><option>Radio</option><option>Voix perso</option></select></label>
+        <label>Souffle<input type="range" min="0" max="1" step="0.01" value="0.15"></label>
+        <label>Résonance<input type="range" min="0" max="1" step="0.01" value="0.6"></label>
+      </div>
+      <div class="row"><button id="toPreset">Enregistrer comme preset</button><span class="small" id="presetMsg"></span></div>
+    </div>
+  </div>
+
+  <!-- colonne de réglages : fredonne ou texte-parole -->
+  <div class="side">
+    <h3 id="sideTitle">ÉCHANTILLON</h3>
+    <div class="row">
+      <button id="rec" class="main">● Enregistrer</button>
+      <button>Stop</button>
+    </div>
+    <div class="seg">
+      <label style="width:100%">Source<select><option>Le live</option><option>L'entrée</option></select></label>
+      <label style="width:100%">Durée max<select><option>2 s</option><option selected>8 s</option><option>30 s</option></select></label>
+    </div>
+    <h3>SAUVEGARDE</h3>
+    <button id="save">Sauvegarder l'échantillon</button>
+    <p class="small">Le clavier AZERTY s'ouvre en bas pour nommer le son.</p>
+  </div>
+
+</div>
+
+<!-- bas de l'écran : clavier de jeu toujours présent, AZERTY seulement pour écrire -->
+<div class="bottom">
+  <div class="keys" id="keys"></div>
+  <div class="az" id="azBox">
+    <input id="text" placeholder="nom ou phrase">
+    <div id="az"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const NAMES=['Do','Do#','Ré','Ré#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+
+/* clavier de jeu : C3 à B4 */
+const keys=$('keys'),keyEls={};
+for(let m=48;m<=71;m++){const pc=m%12,b=[1,3,6,8,10].includes(pc);
+  const d=document.createElement('div');d.className='k'+(b?' b':'');d.textContent=b?'':NAMES[pc];keyEls[m]=d;keys.appendChild(d);}
+let w=0;[...keys.children].forEach(k=>{if(!k.classList.contains('b'))w++;});
+let wi=-1;[...keys.children].forEach(k=>{if(!k.classList.contains('b')){wi++;return;}k.style.position='absolute';k.style.flex='none';k.style.left=`calc(${(wi+1)*100/w}% - 1.8%)`;});
+
+/* AZERTY : saisie seulement */
+const rows=[['A','Z','E','R','T','Y','U','I','O','P'],['Q','S','D','F','G','H','J','K','L','M'],['W','X','C','V','B','N']];
+const az=$('az');
+rows.forEach(r=>{const l=document.createElement('div');l.className='azrow';
+  r.forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{$('text').value+=c;};l.appendChild(b);});az.appendChild(l);});
+const last=document.createElement('div');last.className='azrow';
+[['ESPACE',()=>{$('text').value+=' ';}],['⌫',()=>{$('text').value=$('text').value.slice(0,-1);}]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.style.minWidth='120px';b.onclick=f;last.appendChild(b);});
+az.appendChild(last);
+
+/* forme d'onde : signal fictif, tranches = attaques */
+const wv=$('wave'),g=wv.getContext('2d');
+const N=900,sig=new Float32Array(N),on=[60,190,330,420,560,700,800];
+for(let i=0;i<N;i++){let v=0;on.forEach(o=>{const d=i-o;if(d>=0&&d<70)v+=Math.exp(-d/18)*Math.sin(d*0.9)*0.8;});sig[i]=v+0.02*Math.sin(i*0.3);}
+let sel=-1;
+const slices=on.map((o,k)=>({a:o,b:k<on.length-1?on[k+1]:N,note:['La','Do','Mi','La','Sol','Fa','Mi'][k],doubt:k===2||k===5,chord:k===3?'Am':''}));
+function draw(){g.clearRect(0,0,wv.width,wv.height);
+  slices.forEach((s,k)=>{g.fillStyle=k===sel?'rgba(31,111,92,.25)':(s.doubt?'rgba(224,68,42,.12)':'transparent');g.fillRect(s.a,0,s.b-s.a,wv.height);});
+  g.strokeStyle='#1a1e1b';g.beginPath();for(let i=0;i<N;i++){const x=i,y=wv.height/2-sig[i]*70;i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+  slices.forEach((s,k)=>{g.fillStyle=s.doubt?'#e0442a':'#1f6f5c';g.fillRect(s.a,0,2,wv.height);g.font='12px system-ui';g.fillText(s.note+(s.chord?' · '+s.chord:''),s.a+4,16);});}
+draw();
+wv.onclick=e=>{const r=wv.getBoundingClientRect(),x=(e.clientX-r.left)*N/r.width;
+  sel=slices.findIndex(s=>x>=s.a&&x<s.b);draw();
+  $('waveHint').textContent=sel<0?'':'Tranche '+(sel+1)+' : '+slices[sel].note+(slices[sel].doubt?' (douteuse)':'')+'. Tape la note sur le clavier, remplace par la voix, ou indique un accord.';};
+
+/* modes : un seul panneau à la fois */
+function mode(id){
+  ['mFred','mTts','mNone'].forEach(x=>$(x).classList.toggle('on',x===id));
+  $('mode').textContent='MODE : '+({mFred:'FREDONNE → MIDI',mTts:'TEXTE-PAROLE',mNone:'SAMPLER'})[id];
+  $('sideTitle').textContent={mFred:'FREDONNE',mTts:'TEXTE-PAROLE',mNone:'ÉCHANTILLON'}[id];
+  $('vOnde').classList.toggle('hidden',id==='mTts');
+  if(id==='mTts'){showTab('son');}else{showTab('onde');}
+}
+function showTab(t){
+  ['onde','acc','son'].forEach(x=>{$({onde:'paneOnde',acc:'paneAcc',son:'paneSon'}[x]).classList.toggle('hidden',x!==t);
+    $({onde:'vOnde',acc:'vAcc',son:'vSon'}[x]).classList.toggle('on',x===t);});
+}
+$('vOnde').onclick=()=>showTab('onde');$('vAcc').onclick=()=>showTab('acc');$('vSon').onclick=()=>showTab('son');
+$('mFred').onclick=()=>mode('mFred');$('mTts').onclick=()=>mode('mTts');$('mNone').onclick=()=>mode('mNone');
+
+/* clavier AZERTY : affiché seulement pour écrire (sauvegarde et texte-parole) */
+$('save').onclick=()=>{$('azBox').classList.add('on');$('text').focus();};
+$('text').addEventListener('keydown',e=>{if(e.key==='Enter'){$('presetMsg').textContent='échantillon « '+($('text').value||'sans nom')+' » sauvegardé (maquette)';$('azBox').classList.remove('on');}});
+$('toPreset').onclick=()=>{$('presetMsg').textContent='preset « '+$('voice').value+' » enregistré (maquette)';};
+
+mode('mNone');
+})();
+</script>
+</body></html>
