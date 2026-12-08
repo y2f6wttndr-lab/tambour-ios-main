@@ -176,27 +176,19 @@ const UI = (() => {
     U.app.addEventListener('pointerdown', (e) => { if (!ST.tips) return; if (e.pointerType === 'mouse') { hideTip(); return; } setTimeout(() => showTip(e.target, 2600), 0); }, true);
   }
 
-  // ---------- menus (bulles) ----------
+  // ---------- menus (plein écran) ----------
   let popEl = null;
   function closePop() { if (popEl) { popEl.remove(); popEl = null; } }
+  // plus de fenêtre flottante : la bulle occupe tout l'écran, son contenu défile, une croix ferme.
   function pop(anchor, build, o = {}) {
     closePop();
     const p = h('div', { class: 'pop ' + (o.cls || ''), role: 'dialog' });
-    build(p);
+    const body = h('div', { class: 'pop-body' });
+    build(body);
+    const x = h('button', { class: 'pop-x', 'aria-label': 'Fermer', title: 'Fermer' }, '✕');
+    press(x, { tap: closePop });
+    p.append(x, body);
     U.app.append(p); popEl = p;
-    const a = anchor ? local(anchor) : { x: U.W / 2, y: U.H * 0.37, w: 0, h: 0 };
-    // placée puis replacée à chaque changement de taille : certaines bulles se remplissent après coup (liste des entrées audio…)
-    // et ne doivent jamais sortir de l'écran ; trop hautes, elles défilent (max-height dans style.css)
-    const place = () => {
-      if (!p.isConnected) return;
-      const pw = p.offsetWidth, ph = p.offsetHeight;
-      let x = a.x + a.w / 2 - pw / 2, y = a.y + a.h + 8;
-      if (y + ph > U.H - 8) y = a.y - ph - 8;
-      if (y < 8) y = Math.max(8, Math.min(U.H - 8 - ph, U.H / 2 - ph / 2));
-      p.style.left = Math.round(clamp(x, 8, U.W - 8 - pw)) + 'px'; p.style.top = Math.round(Math.max(8, y)) + 'px';
-    };
-    place();
-    if (window.ResizeObserver) new ResizeObserver(place).observe(p); else setTimeout(place, 300);
     return p;
   }
   // menu d'un réglage : MIDI learn, oubli, valeur par défaut
