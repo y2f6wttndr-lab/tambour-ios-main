@@ -1,0 +1,20 @@
+TAMBOUR·5 — dépôt local complet
+================================
+
+Commit : 829b2358844cf519deefd885531bc17d1bd12858 (main, 2026-12-08)
+Distant d'origine : https://github.com/y2f6wttndr-lab/tambour-ios-main
+
+Contenu : sources/moteur (32 morceaux), www (application complète), plugins/tambour-natif,
+outils (assemblage, vérification, essais), docs, apercu, frameworks LinkKit et MixfaderSDK,
+et le dossier .git (historique, branches, remote) — donc tout le dépôt tel qu'il est sur ce PC.
+
+État vérifié : arbre propre, `node outils/assembler.js --verifier` OK, `node outils/verifier.js` OK,
+54 fichiers JavaScript valides, test-sync 34/34, PLL 57/57, FREDONNE « Tout passe ».
+
+Le build 6 (même commit) est réussi sur GitHub : IPA non signée 1.0 (6), natif oui, artefact
+TAMBOUR-ipa-6-natif-oui (run 48047134619). L'IPA est rangée hors de ce zip, dans
+`ipa compile\New\TAMBOUR.ipa`.
+
+Pour renvoyer ce dépôt sur GitHub depuis ce dossier :
+    git push origin main
+(une session GitHub est nécessaire : le dépôt distant n'accepte pas l'écriture anonyme.)
